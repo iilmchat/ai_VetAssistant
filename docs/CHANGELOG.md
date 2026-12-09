@@ -4,6 +4,107 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/),
 версии — по [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.15.0] - 2026-12-10
+
+Релиз-кандидат модуля питания. Тег создаётся вместе с релизом; перед
+production нужны клинический sign-off, юридическая проверка ODbL и проверка
+на устройствах. Раздел «Питание» встроен в существующее веб- и
+Capacitor-приложение; отдельного APK нет.
+
+### Добавлено
+
+- **Nutrition Core (T-192…T-198).** ORM-модели и идемпотентная миграция
+  `nutrition_profiles`, `foods`, `food_analyses`, `feeding_plans`,
+  `feeding_plan_items`, `feeding_logs`, `weight_logs`; детерминированное ядро
+  RER/MER, вода, целевой вес, BCS, сухое вещество, углеводы по разности,
+  модифицированный Atwater, Ca:P, порции и график; safety-движок (47 опасных
+  продуктов, 14 состояний, породные риски); golden-набор 30/30 и 244
+  проверки.
+- **Каталог и ингредиенты (T-215, T-216, T-221).** Импорт Open Pet Food Facts
+  с provenance (`source`, `source_id`, `source_url`, `license`,
+  `last_verified_at`), дедупликация по штрихкоду и защита ручных/проверенных
+  записей; импорт USDA FDC (15 nutrient numbers, 60 переводов, CC0);
+  UI каталога, поиск, штрихкод, бейджи «Проверено»/«Открытый каталог»,
+  ODbL-атрибуция.
+- **Фото и OCR (T-199…T-203).** Приватное хранилище вне web-root, magic
+  bytes, Pillow re-encode, EXIF/GPS-strip, downscale, лимит 8 МБ и retention
+  30 дней; Tesseract `rus+eng` с таймаутом и лимитом текста; парсер этикеток
+  RU/EN с confidence; асинхронный анализ (`pending`/`processing`/
+  `needs_review`/`done`/`failed`), rate limit 10 фото/час, идемпотентный
+  confirm; OCR-бенчмарк 20 кейсов (text macro-F1 0.9881).
+- **ИИ-слой и guard (T-204…T-206).** Отдельная RAG-коллекция
+  `nutrition_guidelines` (12 конспектов, 103 чанка); инструменты
+  `calculate_energy_requirements`, `check_food_safety`, `create_feeding_plan`,
+  `analyze_food_label`; numeric guard сверяет числа с результатами
+  инструментов; офлайн-бенчмарк 50 вопросов + 20 safety-кейсов.
+- **Клиническое ревью и правила (T-213, T-213b, T-214).** Роль
+  `is_nutrition_reviewer`, очередь `nutrition_reviews`, approve /
+  changes_requested / reject, SLA 48 ч, иммутабельный аудит, запрет
+  self-review; активация плана с `vet_review_required` и любого рецепта
+  только после `approved`; `rules_version` у планов, версия правил
+  `2026.12.1` (draft), валидатор и пометка `rules_version_changed`; вкладка
+  «Нутрициология» в админке.
+- **Домашние рационы (T-217…T-219).** Ингредиенты USDA FDC, итоги ккал и
+  нутриентов, DM, Ca:P, таурин и арахидон для кошек, потери при готовке,
+  `raw_diet_risk`, `nutrient_data_incomplete`; API черновик → submit →
+  approve → activate, версии; веб-конструктор с adequacy-панелью и запретом
+  активации без approve.
+- **Дневник, вес и отчёт (T-211).** `POST/GET /logs`, `POST/GET /weights`,
+  пересчёт ккал на сервере, график веса/BCS и Markdown-отчёт врачу с
+  профилем, планом, динамикой, флагами, вопросами и дисклеймером.
+- **Android (T-210, T-220).** `@capacitor/camera`, разрешение `CAMERA` по
+  действию, галерея, fallback file input, офлайн-очередь, ярлык «Составить
+  рацион», deep links `vetassistant://nutrition/{patientId}` и
+  `vetassistant://nutrition/analysis/{id}`.
+- **Метрики и retention (T-212a).** Prometheus-метрики
+  `vet_nutrition_plans_total`, `vet_nutrition_plan_creation_seconds`,
+  `vet_nutrition_photo_analyses_total`, `vet_nutrition_ocr_confidence`,
+  `vet_nutrition_safety_flags_total`, `vet_nutrition_vet_review_total`,
+  `vet_nutrition_logs_total`, `vet_nutrition_weight_entries_total`,
+  `vet_nutrition_recipes_total`; `scripts/purge_nutrition_media.py` для
+  retention фото и `scripts/apply_nutrition_rules.py` для пометки планов при
+  смене правил.
+
+### Миграции
+
+Применяются по порядку, каждая идемпотентна:
+
+1. `scripts/migrations/2026-12-09_nutrition.sql`
+2. `scripts/migrations/2026-12-15_catalog.sql`
+3. `scripts/migrations/2026-12-15_ingredients.sql`
+4. `scripts/migrations/2026-12-20_nutrition_reviews.sql`
+5. `scripts/migrations/2026-12-20_rules_version.sql`
+6. `scripts/migrations/2026-12-20_recipes.sql`
+
+### Проверено
+
+- Python: **1622** теста собрано (`pytest --collect-only -q`, 2026-12-10).
+- Frontend: **283** теста в 23 файлах (`npm test -- --run`, 2026-12-10).
+- Офлайн: core 30/30 golden, OCR text macro-F1 **0.9881**, LLM benchmark
+  50 + 20 safety-кейсов.
+
+### Известные ограничения
+
+- **Tesseract не входит в CI.** В Docker-образе `api` пакеты
+  `tesseract-ocr`, `-rus`, `-eng`, `-osd` уже устанавливаются, но CI
+  проверяет только text-режим OCR без системных пакетов; image-режим нужно
+  запускать отдельно.
+- **Image-F1 не измерен на реальных фото.** Локально Tesseract не установлен;
+  после установки нужно прогнать `--mode image` и зафиксировать F1 (порог
+  0.75).
+- **ODbL: юридическая проверка не завершена.** Схема хранения и публикации
+  адаптированного каталога должна быть согласована до production; сейчас
+  атрибуция и share-alike описаны, но не подписаны юристом.
+- **Клинический sign-off — draft.** Правила `2026.12.1` имеют статус
+  `draft`; шаблон `CLINICAL_SIGNOFF_v1.17.0.md` не подписан.
+- **OCR выполняется in-process.** Анализ фото идёт через FastAPI
+  `BackgroundTasks`; отдельной durable-очереди нет, при рестарте API
+  незавершённые задачи могут остаться в `processing`.
+- **Офлайн-очередь Android хранит data URL.** Черновик и очередь фото
+  ограничены по размеру (≈2 МБ) и не заменяют серверное хранилище.
+- **Каталог РФ неполный.** Open Pet Food Facts содержит ≈485 продуктов с
+  тегом России; для отсутствующих кормов предлагается фото этикетки.
+
 ## [Unreleased]
 
 ### Добавлено

@@ -14,8 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # build-essential/cmake нужны для сборки llama-cpp-python, libgomp1 — runtime.
+# Tesseract с русским и английским языками — OCR этикеток корма (T-200).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential cmake libgomp1 \
+       tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng tesseract-ocr-osd \
     && rm -rf /var/lib/apt/lists/*
 
 # Сначала зависимости и код пакета — слой кешируется при изменении скриптов.

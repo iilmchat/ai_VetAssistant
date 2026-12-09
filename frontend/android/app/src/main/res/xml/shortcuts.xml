@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T-220: статический ярлык «Составить рацион» на рабочем столе.
+     Отдельного приложения нет: ярлык открывает раздел «Питание» в том же
+     Capacitor-приложении через deep link без конкретного питомца. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="nutrition"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_nutrition_short"
+        android:shortcutLongLabel="@string/shortcut_nutrition_long"
+        android:shortcutDisabledMessage="@string/shortcut_nutrition_disabled">
+        <!-- applicationId из app/build.gradle; в res/xml плейсхолдер
+             ${applicationId} не подставляется (это manifest-only механизм),
+             поэтому пакет указан явно. -->
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="ru.vetassistant.app"
+            android:targetClass="ru.vetassistant.app.MainActivity"
+            android:data="vetassistant://nutrition" />
+    </shortcut>
+</shortcuts>

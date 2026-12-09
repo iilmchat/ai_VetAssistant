@@ -11,6 +11,7 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  Stethoscope,
   Users,
   X,
 } from 'lucide-react'
@@ -20,25 +21,56 @@ import {
   fetchAdminAccessRequests,
   rejectAdminAccessRequest,
 } from '../lib/api'
+import { loadAuthSession, restoreAuthSession } from '../lib/auth'
 import { formatDateTime } from '../lib/format'
 import { errorMessage } from '../lib/utils'
 import { AdminAnalytics } from './AdminAnalytics'
 import { AdminLanguageSwitcher } from './AdminLanguageSwitcher'
+import { AdminNutritionReviews } from './AdminNutritionReviews'
 import { AdminUsers } from './AdminUsers'
 
 interface AdminDashboardProps {
   onClose: () => void
+  /**
+   * Явный флаг роли ревьюера. Если не передан, берём его из сохранённой
+   * auth-сессии (её обновляет `/v1/auth/me` при старте приложения).
+   */
+  isNutritionReviewer?: boolean
 }
 
 type Filter = AccessRequestStatus | 'all'
 
-type AdminTab = 'requests' | 'users' | 'analytics'
+type AdminTab = 'requests' | 'users' | 'analytics' | 'nutrition'
 
-const TABS: { value: AdminTab; labelKey: string; icon: typeof ClipboardList }[] = [
+interface AdminTabSpec {
+  value: AdminTab
+  labelKey: string
+  icon: typeof ClipboardList
+}
+
+const TABS: AdminTabSpec[] = [
   { value: 'requests', labelKey: 'admin.tabs.requests', icon: ClipboardList },
   { value: 'users', labelKey: 'admin.tabs.users', icon: Users },
   { value: 'analytics', labelKey: 'admin.tabs.analytics', icon: Activity },
+  {
+    value: 'nutrition',
+    labelKey: 'admin.tabs.nutrition',
+    icon: Stethoscope,
+  },
 ]
+
+/**
+ * Вкладки админки для текущей роли.
+ *
+ * «Нутрициология» — клиническое ревью планов и рационов — доступна только
+ * пользователям с флагом `is_nutrition_reviewer`. Проверка на сервере всё
+ * равно обязательна: скрытие вкладки не является контролем доступа.
+ */
+export function adminTabsFor(isNutritionReviewer: boolean): AdminTabSpec[] {
+  return TABS.filter(
+    (item) => item.value !== 'nutrition' || isNutritionReviewer,
+  )
+}
 
 const FILTERS: { value: Filter; labelKey: string }[] = [
   { value: 'pending', labelKey: 'admin.filters.pending' },
@@ -61,13 +93,42 @@ function statusKey(status: AccessRequestStatus): string {
   return `admin.status.${status}`
 }
 
-export function AdminDashboard({ onClose }: AdminDashboardProps) {
+export function AdminDashboard({
+  onClose,
+  isNutritionReviewer,
+}: AdminDashboardProps) {
   const { t, i18n } = useTranslation()
   const [tab, setTab] = useState<AdminTab>('requests')
   const [filter, setFilter] = useState<Filter>('pending')
   const [requests, setRequests] = useState<AdminAccessRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [reviewer, setReviewer] = useState(
+    () =>
+      isNutritionReviewer === true ||
+      (isNutritionReviewer === undefined &&
+        loadAuthSession()?.user.is_nutrition_reviewer === true),
+  )
+
+  useEffect(() => {
+    // Android хранит сессию в Preferences, а не в localStorage. Если флаг не
+    // пришёл пропом, дочитываем его из безопасного хранилища.
+    if (isNutritionReviewer !== undefined) {
+      return
+    }
+    let active = true
+    void restoreAuthSession().then((stored) => {
+      if (active && stored?.user.is_nutrition_reviewer === true) {
+        setReviewer(true)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [isNutritionReviewer])
+
+  const tabs = adminTabsFor(reviewer)
 
   const [approveTarget, setApproveTarget] = useState<AdminAccessRequest | null>(
     null,
@@ -227,7 +288,7 @@ export function AdminDashboard({ onClose }: AdminDashboardProps) {
           aria-label={t('admin.sectionsAria')}
           className="mb-4 flex gap-1.5 overflow-x-auto rounded-xl border border-line bg-tint p-1"
         >
-          {TABS.map((item) => {
+          {tabs.map((item) => {
             const Icon = item.icon
             return (
               <button
@@ -252,6 +313,8 @@ export function AdminDashboard({ onClose }: AdminDashboardProps) {
           <AdminAnalytics />
         ) : tab === 'users' ? (
           <AdminUsers />
+        ) : tab === 'nutrition' ? (
+          <AdminNutritionReviews />
         ) : (
           <>
             <div className="mb-4 flex flex-wrap gap-1.5">

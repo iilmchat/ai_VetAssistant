@@ -1267,6 +1267,256 @@ curl -fsS https://app.ai-pets.ru/sw.js | head
 [ANDROID_RUSTORE_ROADMAP.md](docs/development/ANDROID_RUSTORE_ROADMAP.md),
 разделы 7.4 и T-188.
 
+### Модуль питания (v1.15.0, draft)
+
+Раздел описывает выкладку модуля питания. Версия **v1.15.0 ещё не
+помечена тегом**: перед production нужны клинический sign-off, юридическая
+проверка ODbL и приёмка на устройстве.
+
+#### 1. Порядок миграций
+
+Применяйте строго по порядку. Все файлы идемпотентны, но
+`ingredients.source_id` ссылается на `catalog_sources`, а
+`nutrition_reviews`/`recipes` — на `feeding_plans` и `users`.
+
+```bash
+cd /srv/vetassistant
+for f in \
+  scripts/migrations/2026-12-09_nutrition.sql \
+  scripts/migrations/2026-12-15_catalog.sql \
+  scripts/migrations/2026-12-15_ingredients.sql \
+  scripts/migrations/2026-12-20_nutrition_reviews.sql \
+  scripts/migrations/2026-12-20_rules_version.sql \
+  scripts/migrations/2026-12-20_recipes.sql; do
+  echo "== $f"
+  docker compose -f docker-compose.edge.yml exec -T db \
+    sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < "$f"
+done
+```
+
+Проверка:
+
+```bash
+docker compose -f docker-compose.edge.yml exec -T db \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+         -c "\dt nutrition_*" \
+         -c "\dt catalog_sources" \
+         -c "\dt ingredients" \
+         -c "\dt recipes" \
+         -c "\dt recipe_items" \
+         -c "\d users"'
+```
+
+Ожидается: таблицы `nutrition_profiles`, `foods`, `food_analyses`,
+`feeding_plans`, `feeding_plan_items`, `feeding_logs`, `weight_logs`,
+`catalog_sources`, `ingredients`, `nutrition_reviews`, `recipes`,
+`recipe_items`; у `users` — колонка `is_nutrition_reviewer`.
+
+Перед миграциями сделайте бэкап:
+
+```bash
+mkdir -p backups
+docker compose -f docker-compose.edge.yml exec -T db \
+  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+  > "backups/pre-v1.15.0-$(date +%F).sql"
+```
+
+#### 2. Tesseract `rus+eng` (только если OCR включён)
+
+`VET_API_NUTRITION_OCR_PROVIDER=tesseract` — значение по умолчанию. Если OCR
+не нужен, поставьте `none`: API будет отвечать `503 ocr_unavailable`, а
+данные этикетки можно вводить вручную.
+
+**Хост (API запущен на хосте):**
+
+```bash
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
+tesseract --list-langs    # ожидаются eng и rus
+```
+
+**Контейнер.** В актуальном `Dockerfile` пакеты `tesseract-ocr`,
+`tesseract-ocr-rus`, `tesseract-ocr-eng` и `tesseract-ocr-osd` уже
+устанавливаются в образ `api`. Проверьте их после выкладки:
+
+```bash
+docker compose -f docker-compose.edge.yml exec api tesseract --list-langs
+```
+
+Если используется старый образ без Tesseract, пересоберите `api`
+(`docker compose -f docker-compose.edge.yml build api`) — устанавливать
+пакеты через `exec` не стоит: они исчезнут при пересоздании контейнера.
+Python-обёртка `pytesseract` входит в зависимости.
+
+Проверка OCR-пайплайна после установки:
+
+```bash
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/evaluate_nutrition_ocr.py \
+  --mode image --provider tesseract \
+  --report /app/data/nutrition_ocr_report_image.json
+```
+
+#### 3. Импорт каталога и ингредиентов
+
+Сеть по умолчанию выключена: скачайте дампы OPFF и USDA FDC вручную и
+передайте локальные файлы. Сначала всегда `--dry-run`.
+
+```bash
+# Open Pet Food Facts (ODbL 1.0 + DbCL; атрибуция обязательна)
+docker compose -f docker-compose.edge.yml exec -T api \
+  python scripts/import_pet_food_facts.py \
+  --input /app/data/opff/opff.jsonl --dry-run \
+  --report /app/data/opff_dry_run.json
+
+docker compose -f docker-compose.edge.yml exec -T api \
+  python scripts/import_pet_food_facts.py \
+  --input /app/data/opff/opff.jsonl --country russia --limit 500 \
+  --report /app/data/opff_import.json
+
+# USDA FoodData Central (CC0 1.0)
+docker compose -f docker-compose.edge.yml exec -T api \
+  python scripts/import_usda_ingredients.py \
+  --input /app/data/fdc_foundation.json --dry-run \
+  --report /app/data/fdc_dry_run.json
+
+docker compose -f docker-compose.edge.yml exec -T api \
+  python scripts/import_usda_ingredients.py \
+  --input /app/data/fdc_foundation.json --limit 500 \
+  --report /app/data/fdc_import.json
+```
+
+Импорт не перезаписывает `manual`, `label_photo`, `curated` и
+пользовательские строки даже с `--update-existing`. Лицензии и ограничения —
+в [CATALOG_IMPORT.md](docs/development/reports/CATALOG_IMPORT.md) и
+[INGREDIENTS_IMPORT.md](docs/development/reports/INGREDIENTS_IMPORT.md).
+
+#### 4. RAG по питанию
+
+Отдельная коллекция `nutrition_guidelines`, не смешивается с
+`msd_vet_manual`.
+
+```bash
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/ingest_nutrition.py --dry-run
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/ingest_nutrition.py
+```
+
+`--dry-run` показывает файлы и чанки без записи. Повторный запуск делает
+`upsert`; `--rebuild` удаляет коллекцию — только осознанно. После ingest
+перезапустите `api`, чтобы обновился in-memory BM25-индекс.
+
+#### 5. Переменные окружения
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `VET_API_NUTRITION_UPLOAD_DIR` | `data/uploads/nutrition` | приватная папка фото вне web-root; в контейнере задайте `/app/data/uploads/nutrition` |
+| `VET_API_NUTRITION_IMAGE_RETENTION_DAYS` | `30` | срок хранения фото, 1–365 дней |
+| `VET_API_NUTRITION_MAX_IMAGE_BYTES` | `8388608` (8 МБ) | максимальный размер фото |
+| `VET_API_NUTRITION_OCR_PROVIDER` | `tesseract` | `tesseract` или `none` |
+| `VET_API_NUTRITION_TESSERACT_LANG` | `rus+eng` | языки Tesseract |
+| `VET_API_NUTRITION_OCR_TIMEOUT_S` | `20` | таймаут OCR, секунды |
+| `VET_API_NUTRITION_OCR_MAX_CHARS` | `20000` | лимит распознанного текста |
+
+Папка `data/` уже смонтирована в `/app/data` (`docker-compose.edge.yml`),
+поэтому фото и отчёты импорта переживают пересоздание контейнера. Не
+публикуйте `uploads/nutrition` через Nginx/Caddy и не добавляйте её в
+web-root.
+
+#### 6. Retention и клинические правила
+
+Ежедневная очистка фото и пометка планов при смене правил:
+
+```bash
+# посчитать без удаления
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/purge_nutrition_media.py --dry-run
+
+# реальная очистка
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/purge_nutrition_media.py --days 30 --limit 500
+
+# пометить активные планы устаревшей версией правил
+docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/apply_nutrition_rules.py --dry-run
+```
+
+Cron на хосте:
+
+```cron
+17 3 * * * cd /srv/vetassistant && \
+  docker compose -f docker-compose.edge.yml run --rm --no-deps \
+  --entrypoint python api scripts/purge_nutrition_media.py --days 30 --limit 500 \
+  >> /var/log/vetassistant/purge-nutrition.log 2>&1
+```
+
+Либо systemd-таймер с `ExecStart` на ту же команду (пример unit-файлов —
+в [NUTRITION_METRICS.md](docs/development/reports/NUTRITION_METRICS.md) §5).
+`apply_nutrition_rules.py` запускайте после изменения
+`configs/nutrition/rules.yaml`, а не по расписанию.
+
+#### 7. Проверка после выкладки
+
+```bash
+curl -fsS https://app.ai-pets.ru/api/health
+docker compose -f docker-compose.edge.yml exec api \
+  python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())" \
+  | grep vet_nutrition_
+```
+
+Публичный `/api/metrics` закрыт в Caddy; снимайте метрики внутри контейнера
+или через Prometheus. В `vet_nutrition_*` должны появиться счётчики планов,
+фото, safety-флагов и ревью.
+
+Проверка API питания (нужен JWT):
+
+```bash
+TOKEN=$(curl -fsS -X POST https://app.ai-pets.ru/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"owner@example.com","password":"..."}' | jq -r .access_token)
+
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  "https://app.ai-pets.ru/api/v1/nutrition/foods?limit=1"
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  "https://app.ai-pets.ru/api/v1/nutrition/catalog/search?query=royal&limit=1"
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  "https://app.ai-pets.ru/api/v1/nutrition/report/1" | head
+```
+
+В веб-интерфейсе: сайдбар → «Питание» → профиль → мастер плана; затем
+проверьте фото этикетки, каталог, дневник и отчёт. На Android — камеру,
+ярлык и deep link (см. [ANDROID_NUTRITION.md](docs/development/ANDROID_NUTRITION.md)).
+
+#### 8. Откат
+
+1. Остановите новую версию API и верните предыдущий тег/образ.
+2. Таблицы питания можно оставить: старый API их не читает.
+3. Если нужен полный откат схемы, удаляйте в обратном порядке:
+
+   ```sql
+   BEGIN;
+   DROP TABLE IF EXISTS recipe_items;
+   DROP TABLE IF EXISTS recipes;
+   DROP TABLE IF EXISTS nutrition_reviews;
+   DROP TABLE IF EXISTS ingredients;
+   DROP TABLE IF EXISTS catalog_sources;
+   DROP TABLE IF EXISTS weight_logs;
+   DROP TABLE IF EXISTS feeding_logs;
+   DROP TABLE IF EXISTS feeding_plan_items;
+   DROP TABLE IF EXISTS feeding_plans;
+   DROP TABLE IF EXISTS food_analyses;
+   DROP TABLE IF EXISTS foods;
+   DROP TABLE IF EXISTS nutrition_profiles;
+   ALTER TABLE users DROP COLUMN IF EXISTS is_nutrition_reviewer;
+   COMMIT;
+   ```
+
+4. Фото в `data/uploads/nutrition` при откате не удаляются автоматически;
+   очистите их вручную или скриптом retention.
+5. Восстановление из бэкапа шага 1 — крайняя мера: она откатит и
+   пользовательские данные, созданные после выкладки.
+
 ## 9. Проверка после запуска
 
 ```bash

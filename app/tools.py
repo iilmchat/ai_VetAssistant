@@ -24,8 +24,21 @@ from app.database import Patient, list_patients
 from app.database import book_appointment as create_appointment
 from app.database import create_patient as create_patient_record
 from app.database import set_reminder as create_reminder
+from app.nutrition.tools import (
+    NUTRITION_TOOL_NAMES,
+    NUTRITION_TOOLS,
+    execute_nutrition_tool,
+)
 
-ToolName = Literal["book_appointment", "set_reminder", "create_patient"]
+ToolName = Literal[
+    "book_appointment",
+    "set_reminder",
+    "create_patient",
+    "calculate_energy_requirements",
+    "check_food_safety",
+    "create_feeding_plan",
+    "analyze_food_label",
+]
 
 #: Инструмент записи питомца на приём.
 BOOK_APPOINTMENT_TOOL: dict[str, Any] = {
@@ -147,6 +160,14 @@ AVAILABLE_TOOLS: tuple[dict[str, Any], ...] = (
 
 #: Имена инструментов для валидации ответа модели.
 TOOL_NAMES: frozenset[str] = frozenset(str(tool["function"]["name"]) for tool in AVAILABLE_TOOLS)
+
+#: T-205: полный реестр инструментов, включая домен питания. Базовый
+#: ``AVAILABLE_TOOLS`` оставлен без изменений для обратной совместимости UI и
+#: бота; агентный цикл может использовать этот расширенный набор.
+ALL_TOOLS: tuple[dict[str, Any], ...] = (*AVAILABLE_TOOLS, *NUTRITION_TOOLS)
+
+#: Имена всех инструментов реестра (базовые + питание).
+ALL_TOOL_NAMES: frozenset[str] = TOOL_NAMES | NUTRITION_TOOL_NAMES
 
 _TOOL_CALL_BLOCK = re.compile(
     r"<tool_call>\s*(.*?)\s*</tool_call>",
@@ -293,16 +314,32 @@ async def execute_tool(
     *,
     session: AsyncSession,
     user_id: int,
-) -> dict[str, str]:
-    """Выполнить инструмент и вернуть статус и человекочитаемое сообщение.
+) -> dict[str, Any]:
+    """Выполнить инструмент и вернуть результат для agentic loop.
 
     ``user_id`` берётся из JWT и никогда из аргументов модели, поэтому
     запись всегда попадает владельцу текущей сессии.
+
+    Инструменты питания (T-205) делегируются в
+    :func:`app.nutrition.tools.execute_nutrition_tool` и возвращают
+    структурированный словарь, а не только текст. Их доменные ошибки
+    переводятся в :class:`ToolExecutionError` с машинным кодом.
 
     Raises:
         ToolExecutionError: неизвестный инструмент или некорректные аргументы.
     """
     parsed = parse_tool_arguments(arguments)
+
+    if name in NUTRITION_TOOL_NAMES:
+        try:
+            return await execute_nutrition_tool(
+                name,
+                parsed,
+                session=session,
+                user_id=user_id,
+            )
+        except (ValueError, LookupError, PermissionError) as exc:
+            raise ToolExecutionError(str(exc)) from exc
 
     if name == "create_patient":
         patient_name = _required_string(parsed, "name")

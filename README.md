@@ -1,17 +1,21 @@
 # VetAssistant: Русскоязычный ветеринарный ИИ-ассистент
 
 [![CI](https://github.com/iilmchat/ai_VetAssistant/actions/workflows/ci.yml/badge.svg)](https://github.com/iilmchat/ai_VetAssistant/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/badge/latest_release-v1.14.2-blue)](https://github.com/iilmchat/ai_VetAssistant/releases/latest)
-[![Production Ready](https://img.shields.io/badge/status-Production%20Ready-brightgreen)](SECURITY.md)
+[![Latest release](https://img.shields.io/badge/latest_release-v1.15.0-blue)](https://github.com/iilmchat/ai_VetAssistant/releases/latest)
+[![Status](https://img.shields.io/badge/status-Release%20Candidate-orange)](docs/development/reports/RELEASE_v1.15.0.md)
 
 > Легковесный ассистент на базе Qwen3-8B (GGUF): CPU-инференс с опциональным GPU-бэкендом через LM Studio. Специализируется на многотурном диалоге с владельцами животных, соблюдает медицинские рамки безопасности, вызывает инструменты, сохраняет записи в базе данных и опирается на MSD Vet Manual.
 
-**Статус:** ✅ **Production Ready — v1.14.2** (2026-11-17)
-**Релиз v1.14.2:** исправлен pgvector-поиск памяти, мгновенное создание
+**Статус:** 🧪 **Release Candidate - v1.15.0** (2026-12-10)
+**Релиз v1.15.0:** модуль питания — профиль и планы кормления, анализ
+фото этикетки, каталог Open Pet Food Facts, ИИ-инструменты с numeric guard,
+домашние рационы с клиническим ревью, дневник/вес и отчёт врачу, Android-камера.
+Клинический sign-off и ODbL legal review — внешние gates перед production.
+**Предыдущий релиз:** v1.14.2 — исправлен pgvector-поиск памяти, мгновенное создание
 карточки, защита от ложного «Карточка создана» и привязка записи на приём
 к карточке питомца (T-170…T-173)
-**Предыдущий релиз:** v1.14.1 — исправлена инъекция `create_patient` для
-явных просьб и вёрстка сайдбара/поля ввода (T-168, T-169)
+**Ранее:** v1.14.1 — исправлена инъекция `create_patient` для явных просьб
+и вёрстка сайдбара/поля ввода (T-168, T-169)
 **Ранее:** v1.14.0 — карточки питомцев, слой памяти и agentic-создание
 карточки из чата (T-160…T-164)
 **Ранее:** v1.13.0 — каркас DPO-датасета из оценок 👍/👎 (T-155)
@@ -113,6 +117,173 @@ hit из ChromaDB.
   `/app/data/chroma_db`.
 - **Документация:** [DEPLOYMENT.md](DEPLOYMENT.md) — проверка `/metrics`,
   список метрик и scrape-конфиг Prometheus.
+
+## 🍽 Питание (v1.15.0)
+
+**Статус:** release candidate. Модуль реализован в `main`; клинический
+sign-off и юридическая проверка ODbL остаются внешними gates перед production.
+Питание — раздел существующего веб- и Capacitor-приложения, отдельного APK нет.
+
+### Возможности
+
+- **Профиль питания** на карточку питомца: стерилизация, активность, BCS/MCS,
+  целевой вес, тип питания, аллергии, состояния и заметки.
+- **План кормления:** RER/MER с диапазоном, вода, порции в граммах, число и
+  график приёмов, объяснение, источники и safety-флаги. План можно сохранить,
+  активировать и скачать.
+- **Фото этикетки:** приватная загрузка, EXIF/GPS-strip, локальный OCR
+  (Tesseract `rus+eng`), разбор гарантированного анализа и состава, confidence
+  по полям, ручное подтверждение перед созданием корма.
+- **Каталог Open Pet Food Facts:** поиск по бренду/названию, карточка с
+  provenance и лицензией, штрихкод, бейджи «Проверено VetAssistant» /
+  «Открытый каталог», добавление в «Мои корма».
+- **Домашние рационы:** ингредиенты USDA FDC, граммы, итоги ккал/нутриентов,
+  DM, Ca:P, таурин/арахидон для кошек, дефициты и запрет активации при
+  неполных данных.
+- **ИИ-инструменты в чате:** `calculate_energy_requirements`,
+  `check_food_safety`, `create_feeding_plan`, `analyze_food_label`; RAG по
+  отдельной коллекции `nutrition_guidelines`; numeric guard сверяет числа в
+  ответе с результатами инструментов.
+- **Дневник, вес/BCS и отчёт врачу:** записи кормления с пересчётом ккал,
+  динамика веса, Markdown-отчёт с профилем, планом, флагами, вопросами врачу и
+  дисклеймером.
+- **Android-камера:** `@capacitor/camera`, разрешение `CAMERA` по действию,
+  офлайн-очередь, ярлык «Составить рацион» и deep link
+  `vetassistant://nutrition/{patientId}`.
+- **Клиническое ревью:** очередь планов и рецептов, approve /
+  changes_requested / reject, SLA 48 ч, иммутабельный аудит и версия
+  клинических правил.
+
+### Архитектура: детерминированное ядро и ИИ
+
+| Слой | Что делает | Где |
+|---|---|---|
+| Детерминированное ядро | RER/MER, вода, целевой вес, сухое вещество, Atwater, Ca:P, порции, опасные продукты, adequacy домашнего рациона | `app/nutrition/{energy,requirements,body_condition,food_math,safety,planner,recipes}.py` |
+| ИИ-слой | RAG по WSAVA/AAHA/NRC/FEDIAF/AAFCO и MSD, выбор инструмента, объяснение результата простым языком | `app/nutrition/{prompts,tools,guard}.py`, `app/main.py` |
+| Клинический gate | `vet_review_required` для заболеваний, беременности, лактации, роста и BCS 8–9; активация плана/рецепта только после `approved`; self-review запрещён | `app/nutrition/review.py` |
+| Медиа | приватная папка вне web-root, magic bytes, Pillow re-encode, EXIF-strip, retention 30 дней | `app/nutrition/{storage,vision,ocr,label_parser,jobs}.py` |
+
+**Ключевой принцип:** модель не считает калории, граммы и проценты сама.
+Числа приходят только из детерминированного ядра; при расхождении numeric
+guard добавляет предупреждение. Система выдаёт ориентир, а не ветеринарное
+назначение: лечебные диеты и дозировки не назначаются, при риске план
+помечается `vet_review_required` и содержит вопросы врачу.
+
+### API `/v1/nutrition/*`
+
+| Группа | Методы |
+|---|---|
+| Профиль и энергия | `GET/PUT/PATCH /profiles/{patient_id}`, `POST /energy/preview` |
+| Корма | `GET/POST /foods`, `GET/PATCH/DELETE /foods/{food_id}` |
+| Фото и анализ | `POST /foods/analyze-photo`, `GET /analyses`, `GET /analyses/{id}`, `POST /analyses/{id}/confirm` |
+| Планы | `POST/GET /plans`, `GET /plans/{id}`, `POST /plans/{id}/activate`, `POST /plans/{id}/review`, `GET /plans/{id}/reviews` |
+| Каталог | `GET /catalog/search`, `GET /catalog/{barcode}` |
+| Ингредиенты и рецепты | `GET /ingredients`, `POST/GET /recipes`, `GET/PATCH /recipes/{id}`, `POST /recipes/{id}/submit`, `POST /recipes/{id}/activate`, `GET /recipes/{id}/reviews` |
+| Ревью | `GET /reviews/queue`, `POST /reviews/{id}/decide` |
+| Дневник, вес, отчёт | `POST/GET /logs`, `POST/GET /weights`, `GET /report/{patient_id}` |
+
+Все роуты требуют JWT и скоупятся по `user_id`; чужой объект → `404`,
+недоступный OCR → `503`, превышение лимита фото → `429`.
+
+### Источники и лицензии
+
+| Источник | Что используем | Лицензия / атрибуция |
+|---|---|---|
+| WSAVA Global Nutrition Guidelines, AAHA Nutritional Assessment Guidelines, NRC (2006), FEDIAF, AAFCO | методология оценки, RER/MER, полнорационность, Ca:P, life stage | собственные краткие конспекты со ссылками на источники |
+| MSD Veterinary Manual | клинические разделы по ожирению, CKD, диабету, панкреатиту, аллергии | ссылка на статью в RAG-метаданных |
+| Open Pet Food Facts (`world.openpetfoodfacts.org`) | карточки кормов, штрихкоды, состав, гарантированный анализ | **ODbL 1.0** (БД) + DbCL; обязательна атрибуция и share-alike для публичной адаптированной базы |
+| USDA FoodData Central | нутриентный состав ингредиентов на 100 г | **CC0 1.0**; атрибуция `U.S. Department of Agriculture, Agricultural Research Service. FoodData Central.` |
+
+В UI каталога и в отчётах показывается:
+«Contains data from Open Pet Food Facts, available under the Open Database
+License (ODbL).» со ссылкой на лицензию. Пользовательские фото этикеток и
+курируемые данные не смешиваются с ODbL-базой без явной пометки. Юридическая
+схема публикации адаптированного каталога — открытый пункт до production
+(см. `docs/development/reports/CATALOG_IMPORT.md` §7).
+
+### Запуск и обслуживание
+
+**Миграции** применяются по порядку (каждая идемпотентна):
+
+```bash
+for f in \
+  scripts/migrations/2026-12-09_nutrition.sql \
+  scripts/migrations/2026-12-15_catalog.sql \
+  scripts/migrations/2026-12-15_ingredients.sql \
+  scripts/migrations/2026-12-20_nutrition_reviews.sql \
+  scripts/migrations/2026-12-20_rules_version.sql \
+  scripts/migrations/2026-12-20_recipes.sql; do
+  docker compose -f docker-compose.edge.yml exec -T db \
+    sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < "$f"
+done
+```
+
+**Импорт каталога и ингредиентов** (сначала `--dry-run`, сеть по умолчанию
+выключена — нужен локальный дамп):
+
+```bash
+python scripts/import_pet_food_facts.py --input data/opff/opff.jsonl --dry-run
+python scripts/import_pet_food_facts.py --input data/opff/opff.jsonl --country russia --limit 500
+python scripts/import_usda_ingredients.py --input data/fdc_foundation.json --dry-run
+python scripts/import_usda_ingredients.py --input data/fdc_foundation.json --limit 500
+```
+
+**RAG по питанию** — отдельная коллекция `nutrition_guidelines` (12
+конспектов, 103 чанка):
+
+```bash
+python scripts/ingest_nutrition.py --dry-run
+python scripts/ingest_nutrition.py          # upsert, без удаления чужих чанков
+```
+
+**Tesseract** нужен только если OCR включён (`VET_API_NUTRITION_OCR_PROVIDER=tesseract`):
+
+```bash
+sudo apt-get install -y tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
+tesseract --list-langs    # ожидаются eng и rus
+```
+
+**Retention фото и правила:**
+
+```bash
+python scripts/purge_nutrition_media.py --dry-run
+python scripts/purge_nutrition_media.py --days 30 --limit 500
+python scripts/apply_nutrition_rules.py --dry-run
+```
+
+Настройки — `VET_API_NUTRITION_*`: `UPLOAD_DIR`,
+`IMAGE_RETENTION_DAYS` (30), `MAX_IMAGE_BYTES` (8 МБ), `OCR_PROVIDER`
+(`tesseract`/`none`), `TESSERACT_LANG` (`rus+eng`), `OCR_TIMEOUT_S` (20),
+`OCR_MAX_CHARS` (20 000). Подробности и cron/systemd — в
+[DEPLOYMENT.md](DEPLOYMENT.md) §«Модуль питания».
+
+### Тесты
+
+- Backend: **1622** теста (`pytest --collect-only -q`, 2026-12-10).
+- Frontend: **283** теста (`npm test -- --run`, 23 файла, 2026-12-10).
+- Офлайн-оценки: `scripts/evaluate_nutrition_core.py` (30/30 golden),
+  `scripts/evaluate_nutrition_ocr.py` (text macro-F1 0.9881),
+  `scripts/evaluate_nutrition_llm.py` (50 вопросов + 20 safety-кейсов).
+
+### Документация модуля
+
+- [Design v2: Nutrition](docs/development/Design_v2_Nutrition.md) — архитектура,
+  модель данных, инварианты, API и безопасность.
+- [Nutrition Roadmap](docs/development/NUTRITION_ROADMAP.md) — задачи
+  T-192…T-221.
+- [Nutrition UX Spec](docs/development/NUTRITION_UX_SPEC.md) — экраны,
+  состояния, Android-специфика.
+- [Руководство владельца](docs/user_guide/NUTRITION.md) — пошаговый сценарий.
+- Отчёты: [Core](docs/development/reports/NUTRITION_CORE_EVAL.md),
+  [OCR](docs/development/reports/NUTRITION_OCR_EVAL.md),
+  [LLM/guard](docs/development/reports/NUTRITION_LLM_EVAL.md),
+  [Corpus](docs/development/reports/NUTRITION_CORPUS.md),
+  [Metrics/retention](docs/development/reports/NUTRITION_METRICS.md),
+  [Catalog](docs/development/reports/CATALOG_IMPORT.md),
+  [Ingredients](docs/development/reports/INGREDIENTS_IMPORT.md),
+  [Release v1.15.0 (draft)](docs/development/reports/RELEASE_v1.15.0.md).
+- [Android Nutrition](docs/development/ANDROID_NUTRITION.md) — камера, deep
+  link, RuStore.
 
 ## 🛠 v1.14.2 — память, create_patient и записи на приём
 
@@ -626,6 +797,11 @@ Telegram-бот.
 | Документ | Описание |
 |---|---|
 | [**Design.md**](docs/development/Design_v1.md) | **Источник истины.** Архитектура пайплайна, выбор моделей, инфраструктура, риски. |
+| [**Design v2: Nutrition**](docs/development/Design_v2_Nutrition.md) | Дизайн модуля питания: рационы, анализ корма по фото, ИИ, веб и Android. |
+| [**Nutrition Roadmap**](docs/development/NUTRITION_ROADMAP.md) | Задачи T-192…T-221 и волны параллельной работы субагентов. |
+| [**Nutrition UX Spec**](docs/development/NUTRITION_UX_SPEC.md) | Экраны, состояния, конструктор рациона, каталог, Android-специфика. |
+| [**Руководство: Питание**](docs/user_guide/NUTRITION.md) | Пошагово для владельца: профиль, план, фото этикетки, каталог, дневник, вес, отчёт, домашний рацион. |
+| [**Release v1.15.0 (draft)**](docs/development/reports/RELEASE_v1.15.0.md) | Чек-лист релиза, метрики, известные ограничения и откат. |
 | [**MODEL_CARD.md**](MODEL_CARD.md) | Карточка модели: назначение, данные, метрики, ограничения. |
 | [**EVAL_V1.md**](docs/development/reports/EVAL_V1.md) | Отчёт об обучении, генерации, LLM-Judge и Safety-проверке. |
 | [**EVAL_ROUTER.md**](docs/development/reports/EVAL_ROUTER.md) | Precision/Recall/F1 роутера на бенчмарке экстренных случаев и инъекций. |

@@ -1,0 +1,21 @@
+{
+  "difficulty": "clean",
+  "description": "RU, влажный полнорационный корм для взрослых кошек, ккал/100 г",
+  "species": "cat",
+  "life_stage": "adult",
+  "form": "wet",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 10.0,
+    "fat": 5.0,
+    "fiber": 1.0,
+    "ash": 2.0,
+    "moisture": 78.0,
+    "calcium": 0.3,
+    "phosphorus": 0.25
+  },
+  "kcal_me_per_kg": 950.0,
+  "warnings_contains": [
+    "kcal_out_of_range"
+  ]
+}

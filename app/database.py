@@ -113,6 +113,11 @@ class User(Base):
         default=True,
         nullable=False,
     )
+    is_nutrition_reviewer: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False,
+    )
     telegram_id: Mapped[int | None] = mapped_column(
         BigInteger,
         unique=True,
@@ -575,6 +580,30 @@ def _migrate_user_management(connection: Connection) -> None:
     )
 
 
+def _migrate_nutrition_reviewer(connection: Connection) -> None:
+    """Добавить ``users.is_nutrition_reviewer`` в старые базы (T-213).
+
+    ``Base.metadata.create_all`` не меняет существующие таблицы, поэтому для
+    баз без флага выполняется отдельный ``ALTER TABLE``. Все существующие
+    пользователи остаются без роли ревьюера (``FALSE``/``0``).
+    """
+    inspector = inspect(connection)
+    if "users" not in set(inspector.get_table_names()):
+        return
+
+    columns = {column["name"] for column in inspector.get_columns("users")}
+    if "is_nutrition_reviewer" in columns:
+        return
+
+    default = "FALSE" if connection.dialect.name == "postgresql" else "0"
+    connection.execute(
+        text(
+            f"ALTER TABLE users ADD COLUMN is_nutrition_reviewer BOOLEAN "
+            f"NOT NULL DEFAULT {default}"
+        )
+    )
+
+
 class Database:
     """Async-движок и фабрика сессий SQLAlchemy."""
 
@@ -601,6 +630,7 @@ class Database:
             await connection.run_sync(_migrate_admin_panel)
             await connection.run_sync(_migrate_telegram_link)
             await connection.run_sync(_migrate_user_management)
+            await connection.run_sync(_migrate_nutrition_reviewer)
 
     def session(self) -> AsyncSession:
         """Открыть новую сессию (используйте ``async with``)."""
@@ -1337,3 +1367,6 @@ async def search_similar_episodes(
             scored.append((similarity, episode))
     scored.sort(key=lambda pair: pair[0], reverse=True)
     return [episode for _, episode in scored[:limit]]
+
+
+from app.nutrition import models as _nutrition_models  # noqa: E402,F401

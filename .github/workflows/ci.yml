@@ -60,6 +60,10 @@ jobs:
       - name: Pytest
         run: pytest -q
 
+      - name: Nutrition core eval
+        # T-198: быстрый офлайн-gate на 30 golden-кейсов и инварианты.
+        run: python scripts/evaluate_nutrition_core.py --report /tmp/nutrition_core_report.json
+
   frontend:
     name: Frontend
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository

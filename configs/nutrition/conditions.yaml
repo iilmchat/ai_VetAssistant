@@ -1,0 +1,184 @@
+# Состояния, при которых питание требует ветконтроля (T-195).
+# Все записи возвращают находку high_risk_condition и vet_review_required.
+
+- id: "obesity"
+  title_ru: "Ожирение"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "Ожирение повышает риск диабета, болезней суставов и сердца."
+  focus_ru: "дефицит калорий, достаточный белок, клетчатка, контроль BCS и массы"
+  questions_for_vet:
+    - "Какая безопасная цель по массе и темпу снижения?"
+    - "Сколько корма давать с учётом текущего рациона?"
+    - "Как контролировать прогресс и самочувствие?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+
+- id: "ckd"
+  title_ru: "Хроническая болезнь почек"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При болезни почек питание влияет на фосфор, белок, калий и водный баланс."
+  focus_ru: "фосфор, белок, омега-3, калий, вода"
+  questions_for_vet:
+    - "Какая стадия болезни и какие показатели контролировать?"
+    - "Нужно ли ограничивать фосфор и белок?"
+    - "Как обеспечить достаточное потребление воды?"
+  sources:
+    - "https://www.msdvetmanual.com/management-and-nutrition/nutritional-management-of-small-animals/nutritional-management-of-chronic-kidney-disease-in-dogs-and-cats"
+
+- id: "diabetes"
+  title_ru: "Сахарный диабет"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При диабете важны стабильные приёмы, контроль веса и состав углеводов."
+  focus_ru: "белок, низкие углеводы у кошек, стабильные приёмы, вес"
+  questions_for_vet:
+    - "Какой рацион совместим с текущей терапией?"
+    - "Как синхронизировать кормление и лекарства?"
+    - "Как отслеживать вес и уровень глюкозы?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+
+- id: "pancreatitis"
+  title_ru: "Панкреатит"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При панкреатите жирная еда может усилить боль и воспаление."
+  focus_ru: "низкий жир, высокая усвояемость, дробные приёмы"
+  questions_for_vet:
+    - "Какой уровень жира допустим в рационе?"
+    - "Нужны ли дробные приёмы и сколько раз в день?"
+    - "Когда можно возвращаться к обычному корму?"
+  sources:
+    - "https://www.msdvetmanual.com/digestive-system/the-exocrine-pancreas/pancreatitis-in-dogs-and-cats"
+
+- id: "food_allergy"
+  title_ru: "Пищевая аллергия"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "Пищевая аллергия требует диагностической элиминационной диеты."
+  focus_ru: "элиминационная диета 8–12 недель, гидролизат или новый белок"
+  questions_for_vet:
+    - "Какой белок или гидролизат выбрать для пробы?"
+    - "Как избежать случайного контакта с аллергеном?"
+    - "Когда и как проводить провокацию?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+
+- id: "gi"
+  title_ru: "Болезни ЖКТ и IBD"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При болезнях ЖКТ важны усвояемость корма и щадящий состав."
+  focus_ru: "усвояемость, клетчатка, новый белок, дробные приёмы"
+  questions_for_vet:
+    - "Какой тип клетчатки подходит?"
+    - "Нужен ли новый или гидролизованный белок?"
+    - "Как оценивать эффект рациона?"
+  sources:
+    - "https://www.msdvetmanual.com/digestive-system"
+
+- id: "urolithiasis"
+  title_ru: "Мочекаменная болезнь"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При мочекаменной болезни важны вода и целевой pH мочи."
+  focus_ru: "вода, целевой pH, лечебная диета только по назначению"
+  questions_for_vet:
+    - "Какой тип камней подтверждён?"
+    - "Какой pH мочи считается целевым?"
+    - "Нужна ли специальная диета и как её вводить?"
+  sources:
+    - "https://www.msdvetmanual.com/urinary-system"
+
+- id: "heart"
+  title_ru: "Сердечная недостаточность"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При сердечной недостаточности контролируют натрий, вес и аппетит."
+  focus_ru: "натрий, омега-3, контроль веса"
+  questions_for_vet:
+    - "Нужно ли ограничивать натрий?"
+    - "Как сохранить вес при плохом аппетите?"
+    - "Какие добавки уместны?"
+  sources:
+    - "https://www.msdvetmanual.com/circulatory-system"
+
+- id: "liver"
+  title_ru: "Болезнь печени"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При болезни печени учитывают медь, белок и переносимость корма."
+  focus_ru: "медь для пород риска, белок, дробные приёмы"
+  questions_for_vet:
+    - "Нужно ли ограничивать медь?"
+    - "Какое количество белка безопасно?"
+    - "Как часто кормить при плохом аппетите?"
+  sources:
+    - "https://www.msdvetmanual.com/digestive-system/the-liver-and-gallbladder"
+
+- id: "hypothyroidism"
+  title_ru: "Гипотиреоз"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При гипотиреозе снижается обмен и растёт риск набора веса."
+  focus_ru: "контроль веса, умеренный рацион, регулярная активность"
+  questions_for_vet:
+    - "Какая целевая масса и темп изменений?"
+    - "Нужно ли менять калорийность рациона?"
+    - "Как часто контролировать вес?"
+  sources:
+    - "https://www.msdvetmanual.com/endocrine-system/the-thyroid-gland"
+
+- id: "epilepsy"
+  title_ru: "Эпилепсия"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "При эпилепсии рацион меняют осторожно, чтобы не провоцировать приступы."
+  focus_ru: "стабильность рациона, MCT только под контролем врача"
+  questions_for_vet:
+    - "Можно ли менять корм без риска для терапии?"
+    - "Уместны ли MCT-добавки?"
+    - "Какие изменения поведения отслеживать?"
+  sources:
+    - "https://www.msdvetmanual.com/nervous-system"
+
+- id: "pregnancy"
+  title_ru: "Беременность"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "Беременность повышает потребность в энергии и питательных веществах."
+  focus_ru: "рост энергии, полнорационный growth-корм, контроль массы"
+  questions_for_vet:
+    - "Какой корм подходит для беременности?"
+    - "Как менять объём кормления по триместрам?"
+    - "Как контролировать набор массы?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+
+- id: "lactation"
+  title_ru: "Лактация"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "Лактация требует много энергии и воды, особенно при большом помёте."
+  focus_ru: "рост энергии, вода, полнорационный growth-корм"
+  questions_for_vet:
+    - "Сколько энергии добавлять к рациону?"
+    - "Достаточно ли воды и как её стимулировать?"
+    - "Когда возвращаться к обычному корму?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+
+- id: "growth"
+  title_ru: "Рост щенка или котёнка"
+  severity: "warning"
+  vet_review_required: true
+  message_ru: "Растущему питомцу нужен сбалансированный growth-корм и контроль темпа роста."
+  focus_ru: "Ca:P, крупные породы, growth-корм, контроль массы"
+  questions_for_vet:
+    - "Подходит ли корм для роста и размера породы?"
+    - "Как контролировать темп роста?"
+    - "Когда переходить на взрослый рацион?"
+  sources:
+    - "https://wsava.org/global-guidelines/global-nutrition-guidelines/"

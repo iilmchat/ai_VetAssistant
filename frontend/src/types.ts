@@ -154,6 +154,8 @@ export interface AdminUser {
   is_admin: boolean
   is_active: boolean
   must_change_password: boolean
+  /** Роль клинического ревьюера питания (T-213b, если отдаёт API). */
+  is_nutrition_reviewer?: boolean
   telegram_id: number | null
   created_at: string
 }

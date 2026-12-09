@@ -240,9 +240,14 @@ def test_effective_tools_injects_create_patient_for_explicit_request() -> None:
 def test_effective_tools_explicit_request_overrides_selected_patient() -> None:
     request = _request(patient_id=5)
 
-    tools = _effective_tools(request, query="Создай карточку Мурзика")
+    names = [
+        tool.function.name
+        for tool in _effective_tools(request, query="Создай карточку Мурзика")
+    ]
 
-    assert [tool.function.name for tool in tools] == ["create_patient"]
+    assert names[0] == "create_patient"
+    # T-206: при выбранной карточке доступны и инструменты питания.
+    assert "calculate_energy_requirements" in names
 
 
 def test_effective_tools_explicit_request_overrides_disable_flag() -> None:
@@ -275,7 +280,14 @@ def test_effective_tools_skips_generic_question() -> None:
 def test_effective_tools_skips_selected_patient() -> None:
     request = _request(patient_id=5)
 
-    assert _effective_tools(request, query="У меня собака Бобик") == []
+    names = [
+        tool.function.name
+        for tool in _effective_tools(request, query="У меня собака Бобик")
+    ]
+
+    # create_patient не нужен, но T-206 подключает инструменты питания.
+    assert "create_patient" not in names
+    assert "calculate_energy_requirements" in names
 
 
 def test_effective_tools_respects_disable_flag() -> None:

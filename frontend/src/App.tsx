@@ -70,6 +70,7 @@ import { PwaInstallButton } from './components/PwaInstallButton'
 import { NotificationCenter } from './components/NotificationCenter'
 import { AdminDashboard } from './components/AdminDashboard'
 import { AdminI18nProvider } from './components/AdminI18nProvider'
+import { NutritionPage } from './features/nutrition/NutritionPage'
 
 const MAX_CONTEXT_MESSAGES = 20
 const DEFAULT_SETTINGS: ChatSettings = {
@@ -77,6 +78,8 @@ const DEFAULT_SETTINGS: ChatSettings = {
   useRag: true,
   useTools: false,
 }
+
+type AppView = 'chat' | 'nutrition'
 
 function isToolCall(value: unknown): value is ToolCall {
   if (!isRecord(value) || !isRecord(value.function)) {
@@ -166,6 +169,7 @@ function App({ initialSession = null }: AppProps) {
   const [patientsLoading, setPatientsLoading] = useState(true)
   const [patientsError, setPatientsError] = useState<string | null>(null)
   const [activePatientId, setActivePatientId] = useState<number | null>(null)
+  const [activeView, setActiveView] = useState<AppView>('chat')
   const [patientDialog, setPatientDialog] = useState<{
     patient: Patient | null
   } | null>(null)
@@ -208,6 +212,7 @@ function App({ initialSession = null }: AppProps) {
     setReminders([])
     setPatients([])
     setActivePatientId(null)
+    setActiveView('chat')
     setPatientDialog(null)
     setPatientsError(null)
     setPatientsLoading(true)
@@ -334,26 +339,84 @@ function App({ initialSession = null }: AppProps) {
     [session, handleLogout],
   )
 
-  const applyRoute = useCallback(
-    (route: AppRoute | null) => {
-      if (!route || route.type !== 'patient') {
-        return
+  const handleSelectPatient = useCallback(
+    (patientId: number | null) => {
+      setActivePatientId(patientId)
+      if (session) {
+        saveActivePatientId(session.user.id, patientId)
       }
-      void refreshPatients({ selectId: route.patientId }).then((patient) => {
+    },
+    [session],
+  )
+
+  const openPatientCard = useCallback(
+    (patientId: number) => {
+      void refreshPatients({ selectId: patientId }).then((patient) => {
         if (patient) {
           setPatientDialog({ patient })
         } else {
           notify({
             title: t('notification.patientNotFound.title'),
-            body: t('notification.patientNotFound.body', {
-              id: route.patientId,
-            }),
+            body: t('notification.patientNotFound.body', { id: patientId }),
           })
         }
       })
     },
     [refreshPatients, t],
   )
+
+  const applyRoute = useCallback(
+    (route: AppRoute | null) => {
+      if (!route || route.type !== 'patient') {
+        return
+      }
+      openPatientCard(route.patientId)
+    },
+    [openPatientCard],
+  )
+
+  // T-220: nutrition-first вход из ярлыка/deep link. Питомец может прийти
+  // раньше авторизации — тогда выбор отложен до появления сессии.
+  const pendingNutritionPatientRef = useRef<number | null>(null)
+
+  const applyNutritionRoute = useCallback(
+    (patientId: number | null) => {
+      setActiveView('nutrition')
+      setSidebarOpen(false)
+      if (patientId === null) {
+        return
+      }
+      pendingNutritionPatientRef.current = patientId
+      if (!session) {
+        return
+      }
+      void refreshPatients({ selectId: patientId }).then((patient) => {
+        if (pendingNutritionPatientRef.current === patientId) {
+          pendingNutritionPatientRef.current = null
+        }
+        if (patient) {
+          handleSelectPatient(patient.id)
+        }
+      })
+    },
+    [session, refreshPatients, handleSelectPatient],
+  )
+
+  useEffect(() => {
+    if (!session) {
+      return
+    }
+    const pending = pendingNutritionPatientRef.current
+    if (pending === null) {
+      return
+    }
+    pendingNutritionPatientRef.current = null
+    void refreshPatients({ selectId: pending }).then((patient) => {
+      if (patient) {
+        handleSelectPatient(patient.id)
+      }
+    })
+  }, [session, refreshPatients, handleSelectPatient])
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
@@ -363,11 +426,14 @@ function App({ initialSession = null }: AppProps) {
   // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => {
     let removeListener: () => void = () => {}
-    void registerNativeDeepLinks(applyRoute).then((cleanup) => {
+    void registerNativeDeepLinks({
+      onPatient: openPatientCard,
+      onNutrition: applyNutritionRoute,
+    }).then((cleanup) => {
       removeListener = cleanup
     })
     return () => removeListener()
-  }, [applyRoute])
+  }, [applyNutritionRoute, openPatientCard])
 
   useEffect(() => {
     if (!session || !online) {
@@ -754,6 +820,7 @@ function App({ initialSession = null }: AppProps) {
     setFeedbackPending({})
     setFeedbackError(null)
     setSidebarOpen(false)
+    setActiveView('chat')
     if (!session) {
       return
     }
@@ -852,11 +919,15 @@ function App({ initialSession = null }: AppProps) {
         patientsLoading={patientsLoading}
         patientsError={patientsError}
         activePatientId={activePatientId}
-        onSelectPatient={(patientId) => {
-          setActivePatientId(patientId)
-          if (session) {
-            saveActivePatientId(session.user.id, patientId)
-          }
+        onSelectPatient={handleSelectPatient}
+        activeView={activeView}
+        onOpenChat={() => {
+          setActiveView('chat')
+          setSidebarOpen(false)
+        }}
+        onOpenNutrition={() => {
+          setActiveView('nutrition')
+          setSidebarOpen(false)
         }}
         onOpenPatientCard={() => {
           const active =
@@ -946,7 +1017,9 @@ function App({ initialSession = null }: AppProps) {
               </span>
             </div>
             <p className="truncate text-[10.5px] text-ink-muted">
-              {t('app.subtitle')}
+              {activeView === 'nutrition'
+                ? t('nutrition.subtitle')
+                : t('app.subtitle')}
             </p>
           </div>
 
@@ -981,16 +1054,32 @@ function App({ initialSession = null }: AppProps) {
           </div>
         </header>
 
-        <main
-          ref={scrollRef}
-          onScroll={(event) => {
-            const element = event.currentTarget
-            const distance =
-              element.scrollHeight - element.scrollTop - element.clientHeight
-            shouldStickToBottom.current = distance < 120
-          }}
-          className="flex-1 overflow-y-auto"
-        >
+        {activeView === 'nutrition' ? (
+          <main className="flex-1 overflow-y-auto">
+            <NutritionPage
+              patients={patients}
+              activePatientId={activePatientId}
+              patientsLoading={patientsLoading}
+              onSelectPatient={handleSelectPatient}
+              onCreatePatient={() => setPatientDialog({ patient: null })}
+              onAskChat={(prompt) => {
+                setActiveView('chat')
+                void sendMessage(prompt)
+              }}
+            />
+          </main>
+        ) : (
+          <>
+            <main
+              ref={scrollRef}
+              onScroll={(event) => {
+                const element = event.currentTarget
+                const distance =
+                  element.scrollHeight - element.scrollTop - element.clientHeight
+                shouldStickToBottom.current = distance < 120
+              }}
+              className="flex-1 overflow-y-auto"
+            >
           <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
             {!online && (
               <div
@@ -1060,6 +1149,8 @@ function App({ initialSession = null }: AppProps) {
           isStreaming={isStreaming}
           inputRef={composerRef}
         />
+          </>
+        )}
       </div>
     </div>
   )

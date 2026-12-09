@@ -1,0 +1,397 @@
+# Маппинг ингредиентов домашних рационов (T-216).
+#
+# Источник нутриентов — USDA FoodData Central (CC0-1.0). Здесь хранится всё,
+# что зависит от домена и не должно быть захардкожено в коде:
+# - nutrient_numbers: USDA nutrient number -> поле ORM ``ingredients``;
+# - categories: правила определения категории по словам в описании;
+# - translations: русские названия и категории базовых ингредиентов.
+#
+# Номера таурина, арахидоновой кислоты и омега-3 намеренно не заданы: в FDC
+# нет стабильных стандартных номеров для этих полей. Они заполняются только
+# при наличии явного поля/названия нутриента в исходной записи.
+
+nutrient_numbers:
+  # Макронутриенты и энергия.
+  "255": water
+  "203": protein
+  "204": fat
+  # Углеводы не храним отдельным полем; номер нужен для проверки полноты.
+  "205": carbs
+  "291": fiber
+  "207": ash
+  "208": kcal
+  # Минералы.
+  "301": calcium
+  "305": phosphorus
+  "309": zinc
+  "303": iron
+  "312": copper
+  # Витамины (FDC: RAE/µg для A и D, mg для E).
+  "320": vitamin_a
+  "328": vitamin_d
+  "323": vitamin_e
+
+# Порядок правил важен: первое совпадение выигрывает. Специальные добавки
+# проверяются раньше масел, а рыбий жир — раньше рыбы.
+categories:
+  - name: supplement
+    keywords:
+      - calcium carbonate
+      - calcium citrate
+      - taurine
+      - vitamin
+      - fish oil
+      - cod liver oil
+      - salmon oil
+      - zinc sulfate
+      - mineral
+      - supplement
+  - name: oil
+    keywords:
+      - oil
+      - fat
+  - name: meat
+    keywords:
+      - chicken
+      - beef
+      - turkey
+      - duck
+      - lamb
+      - rabbit
+      - pork
+      - venison
+      - veal
+      - bison
+      - liver
+      - heart
+      - kidney
+      - gizzard
+      - meat
+      - poultry
+  - name: fish
+    keywords:
+      - salmon
+      - tuna
+      - cod
+      - sardine
+      - mackerel
+      - herring
+      - trout
+      - fish
+      - pollock
+      - hake
+  - name: egg
+    keywords:
+      - egg
+      - yolk
+  - name: dairy
+    keywords:
+      - milk
+      - yogurt
+      - yoghurt
+      - cheese
+      - cottage cheese
+      - kefir
+      - cream
+  - name: grain
+    keywords:
+      - rice
+      - oat
+      - oats
+      - barley
+      - wheat
+      - corn
+      - millet
+      - buckwheat
+      - quinoa
+      - grain
+      - flour
+      - pasta
+      - bread
+  - name: legume
+    keywords:
+      - pea
+      - peas
+      - lentil
+      - bean
+      - chickpea
+      - soy
+      - soya
+  - name: vegetable
+    keywords:
+      - carrot
+      - broccoli
+      - pumpkin
+      - potato
+      - sweet potato
+      - spinach
+      - zucchini
+      - courgette
+      - cucumber
+      - beet
+      - tomato
+      - pepper
+      - cabbage
+      - cauliflower
+      - squash
+  - name: fruit
+    keywords:
+      - apple
+      - blueberry
+      - banana
+      - pear
+      - berry
+      - cranberry
+      - raspberry
+      - strawberry
+      - peach
+      - melon
+  - name: other
+    keywords: []
+
+translations:
+  - name_en: chicken
+    name_ru: Курица
+    category: meat
+    aliases:
+      - chicken
+      - chicken meat
+      - chicken breast
+      - chicken thigh
+      - chicken, broilers or fryers, breast, meat only, raw
+  - name_en: beef
+    name_ru: Говядина
+    category: meat
+    aliases: [beef, beef meat, beef muscle]
+  - name_en: turkey
+    name_ru: Индейка
+    category: meat
+    aliases: [turkey, turkey meat]
+  - name_en: duck
+    name_ru: Утка
+    category: meat
+    aliases: [duck, duck meat]
+  - name_en: lamb
+    name_ru: Баранина
+    category: meat
+    aliases: [lamb, lamb meat, mutton]
+  - name_en: rabbit
+    name_ru: Кролик
+    category: meat
+    aliases: [rabbit, rabbit meat]
+  - name_en: pork
+    name_ru: Свинина
+    category: meat
+    aliases: [pork, pork meat]
+  - name_en: venison
+    name_ru: Оленина
+    category: meat
+    aliases: [venison, deer meat]
+  - name_en: beef liver
+    name_ru: Говяжья печень
+    category: meat
+    aliases: [beef liver, liver, beef offal]
+  - name_en: chicken heart
+    name_ru: Куриное сердце
+    category: meat
+    aliases: [chicken heart, chicken hearts]
+  - name_en: salmon
+    name_ru: Лосось
+    category: fish
+    aliases: [salmon, salmon fillet, atlantic salmon]
+  - name_en: tuna
+    name_ru: Тунец
+    category: fish
+    aliases: [tuna, tuna fish]
+  - name_en: cod
+    name_ru: Треска
+    category: fish
+    aliases: [cod, cod fish]
+  - name_en: sardine
+    name_ru: Сардина
+    category: fish
+    aliases: [sardine, sardines]
+  - name_en: mackerel
+    name_ru: Скумбрия
+    category: fish
+    aliases: [mackerel]
+  - name_en: herring
+    name_ru: Сельдь
+    category: fish
+    aliases: [herring]
+  - name_en: trout
+    name_ru: Форель
+    category: fish
+    aliases: [trout, rainbow trout]
+  - name_en: egg
+    name_ru: Яйцо
+    category: egg
+    aliases: [egg, eggs, whole egg, chicken egg]
+  - name_en: rice
+    name_ru: Рис
+    category: grain
+    aliases: [rice, white rice, brown rice]
+  - name_en: oats
+    name_ru: Овёс
+    category: grain
+    aliases: [oats, oat, oatmeal, rolled oats]
+  - name_en: barley
+    name_ru: Ячмень
+    category: grain
+    aliases: [barley, pearl barley]
+  - name_en: wheat
+    name_ru: Пшеница
+    category: grain
+    aliases: [wheat, wheat grain]
+  - name_en: corn
+    name_ru: Кукуруза
+    category: grain
+    aliases: [corn, maize, sweet corn]
+  - name_en: buckwheat
+    name_ru: Гречка
+    category: grain
+    aliases: [buckwheat, buckwheat groats]
+  - name_en: potato
+    name_ru: Картофель
+    category: vegetable
+    aliases: [potato, potatoes]
+  - name_en: sweet potato
+    name_ru: Батат
+    category: vegetable
+    aliases: [sweet potato, sweet potatoes, yam]
+  - name_en: carrot
+    name_ru: Морковь
+    category: vegetable
+    aliases: [carrot, carrots]
+  - name_en: broccoli
+    name_ru: Брокколи
+    category: vegetable
+    aliases: [broccoli]
+  - name_en: pumpkin
+    name_ru: Тыква
+    category: vegetable
+    aliases: [pumpkin, squash]
+  - name_en: spinach
+    name_ru: Шпинат
+    category: vegetable
+    aliases: [spinach]
+  - name_en: zucchini
+    name_ru: Кабачок
+    category: vegetable
+    aliases: [zucchini, courgette]
+  - name_en: cucumber
+    name_ru: Огурец
+    category: vegetable
+    aliases: [cucumber, cucumbers]
+  - name_en: beet
+    name_ru: Свёкла
+    category: vegetable
+    aliases: [beet, beets, beetroot]
+  - name_en: apple
+    name_ru: Яблоко
+    category: fruit
+    aliases: [apple, apples]
+  - name_en: blueberry
+    name_ru: Голубика
+    category: fruit
+    aliases: [blueberry, blueberries]
+  - name_en: banana
+    name_ru: Банан
+    category: fruit
+    aliases: [banana, bananas]
+  - name_en: pear
+    name_ru: Груша
+    category: fruit
+    aliases: [pear, pears]
+  - name_en: cranberry
+    name_ru: Клюква
+    category: fruit
+    aliases: [cranberry, cranberries]
+  - name_en: yogurt
+    name_ru: Йогурт
+    category: dairy
+    aliases: [yogurt, yoghurt, plain yogurt]
+  - name_en: cottage cheese
+    name_ru: Творог
+    category: dairy
+    aliases: [cottage cheese, curd, quark]
+  - name_en: milk
+    name_ru: Молоко
+    category: dairy
+    aliases: [milk, cow milk, whole milk]
+  - name_en: kefir
+    name_ru: Кефир
+    category: dairy
+    aliases: [kefir]
+  - name_en: cheese
+    name_ru: Сыр
+    category: dairy
+    aliases: [cheese, hard cheese]
+  - name_en: sunflower oil
+    name_ru: Подсолнечное масло
+    category: oil
+    aliases: [sunflower oil, sunflower seed oil]
+  - name_en: olive oil
+    name_ru: Оливковое масло
+    category: oil
+    aliases: [olive oil, extra virgin olive oil]
+  - name_en: salmon oil
+    name_ru: Лососёвый жир
+    category: supplement
+    aliases: [salmon oil, salmon fish oil]
+  - name_en: fish oil
+    name_ru: Рыбий жир
+    category: supplement
+    aliases: [fish oil, cod liver oil]
+  - name_en: calcium carbonate
+    name_ru: Кальций карбонат
+    category: supplement
+    aliases: [calcium carbonate, calcium]
+  - name_en: calcium citrate
+    name_ru: Кальций цитрат
+    category: supplement
+    aliases: [calcium citrate]
+  - name_en: taurine
+    name_ru: Таурин
+    category: supplement
+    aliases: [taurine]
+  - name_en: vitamin e
+    name_ru: Витамин E
+    category: supplement
+    aliases: [vitamin e, alpha-tocopherol, tocopherol]
+  - name_en: vitamin d
+    name_ru: Витамин D
+    category: supplement
+    aliases: [vitamin d, cholecalciferol, vitamin d3]
+  - name_en: vitamin a
+    name_ru: Витамин A
+    category: supplement
+    aliases: [vitamin a, retinol, vitamin a acetate]
+  - name_en: zinc sulfate
+    name_ru: Цинк сульфат
+    category: supplement
+    aliases: [zinc sulfate, zinc]
+  - name_en: lentil
+    name_ru: Чечевица
+    category: legume
+    aliases: [lentil, lentils]
+  - name_en: peas
+    name_ru: Горох
+    category: legume
+    aliases: [peas, green peas, pea]
+  - name_en: chickpea
+    name_ru: Нут
+    category: legume
+    aliases: [chickpea, chickpeas, garbanzo]
+  - name_en: green bean
+    name_ru: Зелёная фасоль
+    category: legume
+    aliases: [green bean, green beans, string bean]
+  - name_en: white fish
+    name_ru: Белая рыба
+    category: fish
+    aliases: [white fish, pollock, hake]
+  - name_en: salmon fillet
+    name_ru: Филе лосося
+    category: fish
+    aliases: [salmon fillet, salmon fillets]

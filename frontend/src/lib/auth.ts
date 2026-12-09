@@ -4,6 +4,8 @@ export interface AuthUser {
   created_at: string
   is_admin: boolean
   must_change_password: boolean
+  /** Роль клинического ревьюера питания (T-213b). */
+  is_nutrition_reviewer: boolean
 }
 
 export interface AuthSession {
@@ -36,6 +38,7 @@ function parseUser(value: unknown): AuthUser | null {
     created_at: value.created_at,
     is_admin: value.is_admin === true,
     must_change_password: value.must_change_password === true,
+    is_nutrition_reviewer: value.is_nutrition_reviewer === true,
   }
 }
 

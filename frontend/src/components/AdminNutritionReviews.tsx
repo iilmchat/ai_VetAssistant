@@ -1,0 +1,728 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ClipboardCheck,
+  Loader2,
+  MessageSquare,
+  RefreshCw,
+  RotateCcw,
+  ShieldAlert,
+  X,
+} from 'lucide-react'
+import type {
+  NutritionReview,
+  ReviewDecisionValue,
+} from '../features/nutrition/types'
+import { ApiError, decideReview, listReviewQueue } from '../lib/nutrition'
+import { formatDateTime } from '../lib/format'
+import { errorMessage } from '../lib/utils'
+
+/** Сколько заявок показываем на странице очереди. */
+export const REVIEW_PAGE_SIZE = 20
+
+/** SLA клинического ревью из Design v2 §13.5. */
+export const REVIEW_SLA_HOURS = 48
+
+/** За сколько часов до дедлайна подсвечиваем заявку как «скоро SLA». */
+export const REVIEW_SLA_WARNING_HOURS = 36
+
+/** Максимальная длина комментария ревьюера (совпадает с API). */
+export const REVIEW_COMMENT_MAX = 2000
+
+export type ReviewKind = 'plan' | 'recipe'
+export type ReviewKindFilter = 'all' | ReviewKind
+export type ReviewSlaState = 'ok' | 'warning' | 'overdue'
+
+/** Тип сущности ревью: план кормления или домашний рацион. */
+export function reviewKind(review: NutritionReview): ReviewKind {
+  return review.recipe_id !== null ? 'recipe' : 'plan'
+}
+
+/** Возраст заявки в часах (не меньше нуля). */
+export function reviewAgeHours(createdAt: string, now = Date.now()): number {
+  const created = Date.parse(createdAt)
+  if (Number.isNaN(created)) {
+    return 0
+  }
+  return Math.max(0, (now - created) / 3_600_000)
+}
+
+/** Состояние SLA: в норме, близко к дедлайну или просрочено. */
+export function reviewSlaState(
+  createdAt: string,
+  now = Date.now(),
+): ReviewSlaState {
+  const hours = reviewAgeHours(createdAt, now)
+  if (hours >= REVIEW_SLA_HOURS) {
+    return 'overdue'
+  }
+  if (hours >= REVIEW_SLA_WARNING_HOURS) {
+    return 'warning'
+  }
+  return 'ok'
+}
+
+/** Оставить в очереди только выбранный тип ревью. */
+export function filterReviews(
+  reviews: NutritionReview[],
+  kind: ReviewKindFilter,
+): NutritionReview[] {
+  if (kind === 'all') {
+    return reviews
+  }
+  return reviews.filter((review) => reviewKind(review) === kind)
+}
+
+/** Сколько страниц в очереди при текущем размере страницы. */
+export function reviewPageCount(total: number): number {
+  return Math.max(1, Math.ceil(total / REVIEW_PAGE_SIZE))
+}
+
+/** Есть ли следующая страница. */
+export function reviewHasNext(total: number, page: number): boolean {
+  return (page + 1) * REVIEW_PAGE_SIZE < total
+}
+
+/** Счётчики по типам для выбранной страницы/очереди. */
+export function countReviewKinds(reviews: NutritionReview[]): {
+  plans: number
+  recipes: number
+} {
+  let plans = 0
+  let recipes = 0
+  for (const review of reviews) {
+    if (reviewKind(review) === 'recipe') {
+      recipes += 1
+    } else {
+      plans += 1
+    }
+  }
+  return { plans, recipes }
+}
+
+/**
+ * Проверка комментария перед отправкой решения.
+ *
+ * Для ``changes_requested`` и ``rejected`` комментарий обязателен и не может
+ * быть длиннее 2000 символов — те же правила, что в ``ReviewDecision``.
+ */
+export function decisionCommentError(
+  decision: ReviewDecisionValue,
+  comment: string,
+): 'required' | 'too_long' | null {
+  const trimmed = comment.trim()
+  if (decision !== 'approved' && !trimmed) {
+    return 'required'
+  }
+  if (trimmed.length > REVIEW_COMMENT_MAX) {
+    return 'too_long'
+  }
+  return null
+}
+
+/**
+ * Перевод ошибки API ревью в ключ i18n.
+ *
+ * ``null`` означает «показываем исходный текст ошибки»: сообщения сети и
+ * неожиданных 5xx полезнее не подменять общей фразой.
+ */
+export function reviewErrorKey(error: unknown): string | null {
+  if (!(error instanceof ApiError)) {
+    return null
+  }
+  const code = error.code ?? error.detail
+  if (code === 'self_review_forbidden') {
+    return 'admin.nutrition.errors.selfReview'
+  }
+  if (
+    code === 'review_not_pending' ||
+    code === 'invalid_review_state' ||
+    error.status === 409
+  ) {
+    return 'admin.nutrition.errors.invalidState'
+  }
+  if (error.status === 404) {
+    return 'admin.nutrition.errors.notFound'
+  }
+  if (error.status === 403) {
+    return 'admin.nutrition.errors.forbidden'
+  }
+  return null
+}
+
+/**
+ * Отправить решение ревьюера в API.
+ *
+ * Вынесено из компонента, чтобы тестировать контракт без DOM: для
+ * ``changes_requested``/``rejected`` комментарий обязателен, пустой
+ * комментарий при approve уходит как ``null``.
+ */
+export async function submitReviewDecision(
+  reviewId: number,
+  decision: ReviewDecisionValue,
+  comment: string,
+): Promise<NutritionReview> {
+  const validation = decisionCommentError(decision, comment)
+  if (validation !== null) {
+    throw new Error(`decision_comment_${validation}`)
+  }
+  const trimmed = comment.trim()
+  return decideReview(reviewId, {
+    decision,
+    comment: trimmed ? trimmed : null,
+  })
+}
+
+function slaBadgeClass(state: ReviewSlaState): string {
+  if (state === 'overdue') {
+    return 'border-rose-500/25 bg-rose-500/10 text-danger'
+  }
+  if (state === 'warning') {
+    return 'border-amber-500/25 bg-amber-500/10 text-warn'
+  }
+  return 'border-emerald-500/25 bg-emerald-500/10 text-accent'
+}
+
+function statusBadgeClass(status: NutritionReview['status']): string {
+  if (status === 'approved') {
+    return 'border-emerald-500/25 bg-emerald-500/10 text-accent'
+  }
+  if (status === 'rejected') {
+    return 'border-rose-500/25 bg-rose-500/10 text-danger'
+  }
+  if (status === 'changes_requested') {
+    return 'border-amber-500/25 bg-amber-500/10 text-warn'
+  }
+  return 'border-sky-500/25 bg-sky-500/10 text-sky-500'
+}
+
+function formatAge(hours: number, t: TFunction): string {
+  if (hours < 1) {
+    return t('admin.nutrition.age.justNow')
+  }
+  if (hours < REVIEW_SLA_HOURS) {
+    return t('admin.nutrition.age.hours', { count: Math.floor(hours) })
+  }
+  return t('admin.nutrition.age.days', {
+    count: Math.floor(hours / 24),
+  })
+}
+
+export interface ReviewQueueViewProps {
+  reviews: NutritionReview[]
+  counts: { plans: number; recipes: number }
+  total: number
+  kind: ReviewKindFilter
+  loading: boolean
+  error: string | null
+  onKindChange?: (kind: ReviewKindFilter) => void
+  onDecide?: (review: NutritionReview, decision: ReviewDecisionValue) => void
+}
+
+/**
+ * Таблица очереди клинического ревью.
+ *
+ * Чистый презентационный компонент: данные и колбэки приходят сверху, поэтому
+ * его можно рендерить статически в тестах без сети и эффектов.
+ */
+export function ReviewQueueView({
+  reviews,
+  counts,
+  total,
+  kind,
+  loading,
+  error,
+  onKindChange,
+  onDecide,
+}: ReviewQueueViewProps) {
+  const { t, i18n } = useTranslation()
+  const visible = useMemo(() => filterReviews(reviews, kind), [reviews, kind])
+
+  const kindFilters: { value: ReviewKindFilter; labelKey: string }[] = [
+    { value: 'all', labelKey: 'admin.nutrition.filters.all' },
+    { value: 'plan', labelKey: 'admin.nutrition.filters.plan' },
+    { value: 'recipe', labelKey: 'admin.nutrition.filters.recipe' },
+  ]
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {kindFilters.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => onKindChange?.(item.value)}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                kind === item.value
+                  ? 'bg-emerald-500 text-emerald-950'
+                  : 'border border-line text-ink-soft hover:bg-hover hover:text-ink'
+              }`}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11.5px] text-ink-muted">
+          {t('admin.nutrition.counts', {
+            plans: counts.plans,
+            recipes: counts.recipes,
+            total,
+          })}
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3.5 py-3 text-[12.5px] text-danger"
+        >
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-line-soft bg-tint py-16 text-sm text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          {t('admin.nutrition.loading')}
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-ink-muted">
+          {t('admin.nutrition.empty')}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-line-soft">
+          <table className="w-full min-w-[860px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-line-soft bg-tint text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                <th className="px-4 py-3">{t('admin.nutrition.table.type')}</th>
+                <th className="px-4 py-3">
+                  {t('admin.nutrition.table.patient')}
+                </th>
+                <th className="px-4 py-3">{t('admin.nutrition.table.status')}</th>
+                <th className="px-4 py-3">{t('admin.nutrition.table.created')}</th>
+                <th className="px-4 py-3">{t('admin.nutrition.table.sla')}</th>
+                <th className="px-4 py-3">{t('admin.nutrition.table.comment')}</th>
+                <th className="px-4 py-3 text-right">
+                  {t('admin.nutrition.table.actions')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((review) => {
+                const reviewType = reviewKind(review)
+                const ageHours = reviewAgeHours(review.created_at)
+                const sla = reviewSlaState(review.created_at)
+                return (
+                  <tr
+                    key={review.id}
+                    className="border-b border-line-soft align-top text-[12.5px] last:border-b-0"
+                  >
+                    <td className="px-4 py-3">
+                      <span className="font-medium text-ink">
+                        {t(`admin.nutrition.kind.${reviewType}`)}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-ink-muted">
+                        {reviewType === 'recipe'
+                          ? t('admin.nutrition.ids.recipe', {
+                              id: review.recipe_id,
+                            })
+                          : t('admin.nutrition.ids.plan', {
+                              id: review.plan_id,
+                            })}
+                      </span>
+                      <span className="block text-[10.5px] text-ink-faint">
+                        {t('admin.nutrition.ids.rules', {
+                          version: review.rules_version,
+                        })}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft">
+                      {t('admin.nutrition.ids.patient', {
+                        id: review.patient_id,
+                      })}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${statusBadgeClass(review.status)}`}
+                      >
+                        {t(`admin.nutrition.status.${review.status}`)}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-ink-muted">
+                      {formatDateTime(review.created_at, i18n.language)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${slaBadgeClass(sla)}`}
+                      >
+                        {formatAge(ageHours, t)}
+                      </span>
+                      <span className="mt-1 block text-[10.5px] text-ink-faint">
+                        {sla === 'overdue'
+                          ? t('admin.nutrition.sla.overdue')
+                          : t('admin.nutrition.sla.limit', {
+                              hours: REVIEW_SLA_HOURS,
+                            })}
+                      </span>
+                    </td>
+                    <td className="max-w-[220px] px-4 py-3 text-ink-soft">
+                      {review.comment ? (
+                        <span className="line-clamp-3">{review.comment}</span>
+                      ) : (
+                        <span className="text-ink-faint">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {review.status === 'pending' ? (
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onDecide?.(review, 'approved')}
+                            className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[11.5px] font-medium text-accent transition-colors hover:bg-emerald-500/25"
+                          >
+                            {t('admin.nutrition.actions.approve')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onDecide?.(review, 'changes_requested')
+                            }
+                            className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn transition-colors hover:bg-amber-500/20"
+                          >
+                            {t('admin.nutrition.actions.changes')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDecide?.(review, 'rejected')}
+                            className="rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-danger transition-colors hover:bg-rose-500/20"
+                          >
+                            {t('admin.nutrition.actions.reject')}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-ink-faint">—</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+interface DecisionTarget {
+  review: NutritionReview
+  decision: ReviewDecisionValue
+}
+
+function decisionTitleKey(decision: ReviewDecisionValue): string {
+  if (decision === 'approved') {
+    return 'admin.nutrition.decide.approveTitle'
+  }
+  if (decision === 'changes_requested') {
+    return 'admin.nutrition.decide.changesTitle'
+  }
+  return 'admin.nutrition.decide.rejectTitle'
+}
+
+/**
+ * Очередь клинического ревью питания для админ-панели.
+ *
+ * Показывает только ``pending``-заявки (бэкенд отдаёт очередь FIFO), позволяет
+ * фильтровать по типу на клиенте и закрывать ревью решением с комментарием.
+ */
+export function AdminNutritionReviews() {
+  const { t } = useTranslation()
+  const [reviews, setReviews] = useState<NutritionReview[]>([])
+  const [countReviews, setCountReviews] = useState<NutritionReview[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(0)
+  const [kind, setKind] = useState<ReviewKindFilter>('all')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const [target, setTarget] = useState<DecisionTarget | null>(null)
+  const [comment, setComment] = useState('')
+  const [actionLoading, setActionLoading] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [pageData, countData] = await Promise.all([
+        listReviewQueue({
+          limit: REVIEW_PAGE_SIZE,
+          offset: page * REVIEW_PAGE_SIZE,
+        }),
+        listReviewQueue({ limit: 100, offset: 0 }),
+      ])
+      setReviews(pageData.items)
+      setCountReviews(countData.items)
+      setTotal(pageData.total)
+    } catch (requestError) {
+      setError(errorMessage(requestError))
+    } finally {
+      setLoading(false)
+    }
+  }, [page])
+
+  useEffect(() => {
+    // Загрузка очереди при смене страницы.
+    // oxlint-disable-next-line react/set-state-in-effect
+    void load()
+  }, [load])
+
+  const counts = useMemo(() => countReviewKinds(countReviews), [countReviews])
+  const pageCount = reviewPageCount(total)
+
+  function openDecision(
+    review: NutritionReview,
+    decision: ReviewDecisionValue,
+  ) {
+    setTarget({ review, decision })
+    setComment('')
+    setActionError(null)
+    setNotice(null)
+  }
+
+  function closeDecision() {
+    setTarget(null)
+    setComment('')
+    setActionError(null)
+  }
+
+  async function submitDecision() {
+    if (!target) {
+      return
+    }
+    const validation = decisionCommentError(target.decision, comment)
+    if (validation === 'required') {
+      setActionError(t('admin.nutrition.decide.commentRequired'))
+      return
+    }
+    if (validation === 'too_long') {
+      setActionError(t('admin.nutrition.decide.commentTooLong'))
+      return
+    }
+
+    setActionLoading(true)
+    setActionError(null)
+    try {
+      await submitReviewDecision(target.review.id, target.decision, comment)
+      setTarget(null)
+      setComment('')
+      setNotice(t('admin.nutrition.notices.decided'))
+      await load()
+    } catch (requestError) {
+      const key = reviewErrorKey(requestError)
+      setActionError(key ? t(key) : errorMessage(requestError))
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[12.5px] text-ink-soft">
+          <ClipboardCheck className="h-4 w-4 text-accent" />
+          {t('admin.nutrition.queueHint', { hours: REVIEW_SLA_HOURS })}
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          aria-label={t('admin.nutrition.refresh')}
+          className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-[11.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
+          />
+          {t('admin.nutrition.refresh')}
+        </button>
+      </div>
+
+      {notice && (
+        <div className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] px-3.5 py-2.5 text-[12px] text-accent">
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="flex-1">{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label={t('admin.nutrition.noticeClose')}
+            className="rounded p-0.5 text-accent hover:opacity-70"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <ReviewQueueView
+        reviews={reviews}
+        counts={counts}
+        total={total}
+        kind={kind}
+        loading={loading}
+        error={error}
+        onKindChange={(next) => {
+          setKind(next)
+          setPage(0)
+        }}
+        onDecide={openDecision}
+      />
+
+      {total > REVIEW_PAGE_SIZE && (
+        <div className="mt-3 flex items-center justify-between gap-2 text-[11.5px] text-ink-muted">
+          <button
+            type="button"
+            onClick={() => setPage((previous) => Math.max(0, previous - 1))}
+            disabled={page === 0 || loading}
+            className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {t('admin.nutrition.previous')}
+          </button>
+          <span>
+            {t('admin.nutrition.page', {
+              page: page + 1,
+              total: pageCount,
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              setPage((previous) =>
+                reviewHasNext(total, previous) ? previous + 1 : previous,
+              )
+            }
+            disabled={!reviewHasNext(total, page) || loading}
+            className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
+          >
+            {t('admin.nutrition.next')}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {target && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 backdrop-blur-sm">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void submitDecision()
+            }}
+            className="w-full max-w-[440px] rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-accent">
+                <MessageSquare className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[15px] font-semibold text-ink-strong">
+                  {t(decisionTitleKey(target.decision))}
+                </h2>
+                <p className="mt-0.5 text-[11.5px] text-ink-muted">
+                  {t(
+                    `admin.nutrition.kind.${reviewKind(target.review)}`,
+                  )}{' '}
+                  {t('admin.nutrition.decide.reviewId', {
+                    id: target.review.id,
+                  })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeDecision}
+                aria-label={t('admin.nutrition.close')}
+                className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-[12.5px] leading-5 text-ink-soft">
+              {t('admin.nutrition.decide.body', {
+                patient: target.review.patient_id,
+              })}
+            </p>
+
+            <label className="mt-3 block">
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+                {target.decision === 'approved'
+                  ? t('admin.nutrition.decide.commentOptional')
+                  : t('admin.nutrition.decide.commentLabel')}
+              </span>
+              <textarea
+                autoFocus
+                rows={3}
+                maxLength={REVIEW_COMMENT_MAX}
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder={t('admin.nutrition.decide.commentPlaceholder')}
+                className="w-full resize-none rounded-xl border border-line bg-field px-3 py-2.5 text-[13.5px] text-ink outline-none placeholder:text-ink-faint focus:border-emerald-500/40"
+              />
+              <span className="mt-1 block text-right text-[10.5px] text-ink-faint">
+                {comment.length}/{REVIEW_COMMENT_MAX}
+              </span>
+            </label>
+
+            {actionError && (
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[12px] text-danger">
+                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {actionError}
+              </p>
+            )}
+
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={closeDecision}
+                disabled={actionLoading}
+                className="flex-1 rounded-xl border border-line px-4 py-2.5 text-[13px] text-ink-soft hover:bg-hover disabled:opacity-50"
+              >
+                {t('admin.nutrition.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={actionLoading}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold disabled:opacity-60 ${
+                  target.decision === 'approved'
+                    ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
+                    : target.decision === 'changes_requested'
+                      ? 'bg-amber-500 text-amber-950 hover:bg-amber-400'
+                      : 'bg-rose-500 text-rose-950 hover:bg-rose-400'
+                }`}
+              >
+                {actionLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : target.decision === 'approved' ? (
+                  <Check className="h-4 w-4" />
+                ) : target.decision === 'changes_requested' ? (
+                  <RotateCcw className="h-4 w-4" />
+                ) : (
+                  <X className="h-4 w-4" />
+                )}
+                {target.decision === 'approved'
+                  ? t('admin.nutrition.actions.approve')
+                  : target.decision === 'changes_requested'
+                    ? t('admin.nutrition.actions.changes')
+                    : t('admin.nutrition.actions.reject')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  )
+}

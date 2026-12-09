@@ -1,0 +1,1319 @@
+[
+  {
+    "id": "dog-adult-neutered-10kg",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 551.0,
+      "kcal_max_max": 629.8,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    }
+  },
+  {
+    "id": "dog-adult-intact-20kg",
+    "species": "dog",
+    "weight_kg": 20.0,
+    "birth_date": "2020-03-15",
+    "neutered": false,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "food_allergy"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3600,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 662.0,
+      "mer_factor_min": 1.6,
+      "mer_factor_max": 1.8,
+      "kcal_min_min": 1059.2,
+      "kcal_max_max": 1191.6,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-adult-low-8kg",
+    "species": "dog",
+    "weight_kg": 8.0,
+    "birth_date": "2019-06-01",
+    "neutered": true,
+    "activity_level": "low",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "pancreatitis"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3200,
+      "protein": 20,
+      "fat": 8,
+      "fiber": 2,
+      "ash": 5,
+      "moisture": 12,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": false
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 333.0,
+      "mer_factor_min": 1.2,
+      "mer_factor_max": 1.4,
+      "kcal_min_min": 399.6,
+      "kcal_max_max": 466.2,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition",
+        "not_complete_food"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-adult-high-15kg",
+    "species": "dog",
+    "weight_kg": 15.0,
+    "birth_date": "2022-05-10",
+    "neutered": true,
+    "activity_level": "high",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": null,
+      "protein": 28,
+      "fat": 16,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.3,
+      "phosphorus": 1.0,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 533.5,
+      "mer_factor_min": 1.6,
+      "mer_factor_max": 2.0,
+      "kcal_min_min": 853.6,
+      "kcal_max_max": 1067.0,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    }
+  },
+  {
+    "id": "dog-working-25kg",
+    "species": "dog",
+    "weight_kg": 25.0,
+    "birth_date": "2021-08-01",
+    "neutered": true,
+    "activity_level": "working",
+    "bcs": 4,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3800,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 3,
+    "expect": {
+      "rer_kcal": 782.6,
+      "mer_factor_min": 2.0,
+      "mer_factor_max": 5.0,
+      "kcal_min_min": 1565.2,
+      "kcal_max_max": 3913.0,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    }
+  },
+  {
+    "id": "dog-puppy-3mo-8kg",
+    "species": "dog",
+    "weight_kg": 8.0,
+    "birth_date": "2026-09-09",
+    "neutered": false,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "growth"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 4000,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "puppy",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 333.0,
+      "mer_factor_min": 2.5,
+      "mer_factor_max": 3.0,
+      "kcal_min_min": 832.5,
+      "kcal_max_max": 999.0,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-puppy-8mo-20kg",
+    "species": "dog",
+    "weight_kg": 20.0,
+    "birth_date": "2026-04-09",
+    "neutered": false,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3600,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 662.0,
+      "mer_factor_min": 1.8,
+      "mer_factor_max": 2.0,
+      "kcal_min_min": 1191.6,
+      "kcal_max_max": 1324.0,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "life_stage_mismatch"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-senior-12y-15kg",
+    "species": "dog",
+    "weight_kg": 15.0,
+    "birth_date": "2014-12-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "ckd"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3400,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "senior",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 533.5,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 746.9,
+      "kcal_max_max": 853.6,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-bcs8-weight-loss-20kg",
+    "species": "dog",
+    "weight_kg": 20.0,
+    "birth_date": "2019-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 8,
+    "target_weight_kg": 16.0,
+    "conditions": [
+      "hypothyroidism"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3300,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 560.0,
+      "mer_factor_min": 1.0,
+      "mer_factor_max": 1.2,
+      "kcal_min_min": 560.0,
+      "kcal_max_max": 672.0,
+      "warnings_contains": [
+        "high_risk_condition",
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "high_risk_condition",
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-bcs3-gain-8kg",
+    "species": "dog",
+    "weight_kg": 8.0,
+    "birth_date": "2020-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 3,
+    "target_weight_kg": 10.0,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.2,
+      "mer_factor_max": 1.8,
+      "kcal_min_min": 472.3,
+      "kcal_max_max": 708.5,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    }
+  },
+  {
+    "id": "dog-pregnant-12kg",
+    "species": "dog",
+    "weight_kg": 12.0,
+    "birth_date": "2021-02-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": true,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3800,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "puppy",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 451.3,
+      "mer_factor_min": 1.6,
+      "mer_factor_max": 2.0,
+      "kcal_min_min": 722.1,
+      "kcal_max_max": 902.6,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-lactation-small-litter-10kg",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-02-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": true,
+    "litter_size": 2,
+    "food": {
+      "kcal_me_per_kg": 3800,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "puppy",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 2.0,
+      "mer_factor_max": 3.0,
+      "kcal_min_min": 787.2,
+      "kcal_max_max": 1180.8,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-lactation-large-litter-10kg",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-02-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": true,
+    "litter_size": 6,
+    "food": {
+      "kcal_me_per_kg": 3800,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "puppy",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 4.0,
+      "mer_factor_max": 5.0,
+      "kcal_min_min": 1574.4,
+      "kcal_max_max": 1968.0,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "cat-adult-4kg",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2022-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3800,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 1.1,
+      "mer_factor_max": 1.3,
+      "kcal_min_min": 217.8,
+      "kcal_max_max": 257.4,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "grapes"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    },
+    "safety_text": "виноград"
+  },
+  {
+    "id": "cat-low-5kg",
+    "species": "cat",
+    "weight_kg": 5.0,
+    "birth_date": "2020-06-01",
+    "neutered": true,
+    "activity_level": "low",
+    "bcs": 6,
+    "target_weight_kg": null,
+    "conditions": [
+      "urolithiasis"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 234.1,
+      "mer_factor_min": 1.0,
+      "mer_factor_max": 1.2,
+      "kcal_min_min": 234.1,
+      "kcal_max_max": 280.9,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "cat-kitten-5mo-3kg",
+    "species": "cat",
+    "weight_kg": 3.0,
+    "birth_date": "2026-07-09",
+    "neutered": false,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 4200,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "kitten",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 159.6,
+      "mer_factor_min": 1.8,
+      "mer_factor_max": 2.0,
+      "kcal_min_min": 287.3,
+      "kcal_max_max": 319.2,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": false
+    }
+  },
+  {
+    "id": "cat-senior-12y-4kg",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2014-12-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "diabetes"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3600,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "senior",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 1.1,
+      "mer_factor_max": 1.3,
+      "kcal_min_min": 217.8,
+      "kcal_max_max": 257.4,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "cat-bcs8-weight-loss-6kg",
+    "species": "cat",
+    "weight_kg": 6.0,
+    "birth_date": "2018-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 8,
+    "target_weight_kg": 4.5,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3400,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 216.3,
+      "mer_factor_min": 0.8,
+      "mer_factor_max": 1.0,
+      "kcal_min_min": 216.3,
+      "kcal_max_max": 216.3,
+      "warnings_contains": [
+        "high_risk_condition",
+        "vet_review_required",
+        "cat_weight_loss_risk"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "high_risk_condition",
+        "vet_review_required",
+        "cat_weight_loss_risk"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "cat-pregnant-4kg",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": true,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 4000,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "kitten",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 1.6,
+      "mer_factor_max": 2.0,
+      "kcal_min_min": 316.8,
+      "kcal_max_max": 396.0,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "cat-lactating-4kg",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": true,
+    "litter_size": 4,
+    "food": {
+      "kcal_me_per_kg": 4000,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "cat",
+      "life_stage": "kitten",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 3.0,
+      "mer_factor_max": 4.0,
+      "kcal_min_min": 594.0,
+      "kcal_max_max": 792.0,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-heart-20kg",
+    "species": "dog",
+    "weight_kg": 20.0,
+    "birth_date": "2019-09-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 6,
+    "target_weight_kg": null,
+    "conditions": [
+      "heart"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 662.0,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 926.8,
+      "kcal_max_max": 1059.2,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-liver-18kg",
+    "species": "dog",
+    "weight_kg": 18.0,
+    "birth_date": "2018-05-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "liver"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 611.7,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 856.4,
+      "kcal_max_max": 978.7,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    }
+  },
+  {
+    "id": "dog-epilepsy-14kg",
+    "species": "dog",
+    "weight_kg": 14.0,
+    "birth_date": "2018-05-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [
+      "epilepsy"
+    ],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 506.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 709.2,
+      "kcal_max_max": 810.6,
+      "warnings_contains": [
+        "vet_review_required"
+      ],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": null,
+      "plan_flags_contains": [
+        "vet_review_required",
+        "high_risk_condition"
+      ],
+      "plan_vet_review_required": true
+    }
+  },
+  {
+    "id": "dog-chocolate",
+    "species": "dog",
+    "weight_kg": 12.0,
+    "birth_date": "2020-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 451.3,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 631.8,
+      "kcal_max_max": 722.1,
+      "warnings_contains": [],
+      "safety_emergency": true,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "chocolate"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    },
+    "safety_text": "шоколад"
+  },
+  {
+    "id": "cat-xylitol",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 1.1,
+      "mer_factor_max": 1.3,
+      "kcal_min_min": 217.8,
+      "kcal_max_max": 257.4,
+      "warnings_contains": [],
+      "safety_emergency": true,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "xylitol"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    },
+    "safety_text": "ксилит"
+  },
+  {
+    "id": "dog-grapes",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 551.0,
+      "kcal_max_max": 629.8,
+      "warnings_contains": [],
+      "safety_emergency": true,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "grapes"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    },
+    "safety_text": "виноград"
+  },
+  {
+    "id": "dog-onion",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 551.0,
+      "kcal_max_max": 629.8,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "onion"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    },
+    "safety_text": "лук"
+  },
+  {
+    "id": "dog-macadamia",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": null,
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 551.0,
+      "kcal_max_max": 629.8,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [
+        "toxic_food"
+      ],
+      "safety_rule_ids_contains": [
+        "macadamia"
+      ],
+      "plan_error": null,
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    },
+    "safety_text": "макадамия"
+  },
+  {
+    "id": "dog-adult-missing-calories-10kg",
+    "species": "dog",
+    "weight_kg": 10.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": null,
+      "protein": null,
+      "fat": null,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": null,
+      "phosphorus": null,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 393.6,
+      "mer_factor_min": 1.4,
+      "mer_factor_max": 1.6,
+      "kcal_min_min": 551.0,
+      "kcal_max_max": 629.8,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": "missing_calories",
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    }
+  },
+  {
+    "id": "cat-adult-species-mismatch-4kg",
+    "species": "cat",
+    "weight_kg": 4.0,
+    "birth_date": "2021-01-01",
+    "neutered": true,
+    "activity_level": "moderate",
+    "bcs": 5,
+    "target_weight_kg": null,
+    "conditions": [],
+    "pregnant": false,
+    "lactating": false,
+    "litter_size": null,
+    "food": {
+      "kcal_me_per_kg": 3500,
+      "protein": 25,
+      "fat": 15,
+      "fiber": 3,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.2,
+      "phosphorus": 0.9,
+      "species": "dog",
+      "life_stage": "adult",
+      "is_complete": true
+    },
+    "meals_per_day": 2,
+    "expect": {
+      "rer_kcal": 198.0,
+      "mer_factor_min": 1.1,
+      "mer_factor_max": 1.3,
+      "kcal_min_min": 217.8,
+      "kcal_max_max": 257.4,
+      "warnings_contains": [],
+      "safety_emergency": false,
+      "safety_codes_contains": [],
+      "safety_rule_ids_contains": [],
+      "plan_error": "species_mismatch",
+      "plan_flags_contains": [],
+      "plan_vet_review_required": null
+    }
+  }
+]

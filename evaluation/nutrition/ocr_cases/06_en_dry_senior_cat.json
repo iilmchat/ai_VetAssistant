@@ -1,0 +1,19 @@
+{
+  "difficulty": "clean",
+  "description": "EN, сухой корм для пожилых кошек, ккал/кг",
+  "species": "cat",
+  "life_stage": "senior",
+  "form": "dry",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 34.0,
+    "fat": 15.0,
+    "fiber": 4.0,
+    "ash": 7.0,
+    "moisture": 10.0,
+    "calcium": 1.0,
+    "phosphorus": 0.8
+  },
+  "kcal_me_per_kg": 3650.0,
+  "warnings_contains": []
+}

@@ -1,0 +1,13 @@
+kitten chicken
+brand: iams
+complete dry food for kittens
+guaranteed analysis:
+crude protein 36 %
+crude fat 18 %
+crude fiber 3 %
+crude ash 8 %
+moisture 8 %
+calcium 1.2 %
+phosphorus 1.0 %
+me 420 kcal/100g
+ingredients: chicken, rice, vitamins.

@@ -18,6 +18,7 @@ const session: AuthSession = {
     created_at: '2026-11-03T10:00:00Z',
     is_admin: false,
     must_change_password: false,
+    is_nutrition_reviewer: false,
   },
 }
 
@@ -55,6 +56,26 @@ describe('parseAuthSession', () => {
     expect(parseAuthSession({ ...session, access_token: '' })).toBeNull()
     expect(parseAuthSession({ ...session, user: { id: 1 } })).toBeNull()
     expect(parseAuthSession(null)).toBeNull()
+  })
+
+  it('разбирает флаг клинического ревьюера с default false', () => {
+    const reviewer = {
+      ...session,
+      user: { ...session.user, is_nutrition_reviewer: true },
+    }
+    expect(parseAuthSession(reviewer)?.user.is_nutrition_reviewer).toBe(true)
+
+    const legacy = {
+      ...session,
+      user: {
+        id: session.user.id,
+        email: session.user.email,
+        created_at: session.user.created_at,
+        is_admin: session.user.is_admin,
+        must_change_password: session.user.must_change_password,
+      },
+    }
+    expect(parseAuthSession(legacy)?.user.is_nutrition_reviewer).toBe(false)
   })
 })
 

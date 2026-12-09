@@ -4,4 +4,8 @@
     <string name="title_activity_main">VetAssistant</string>
     <string name="package_name">ru.vetassistant.app</string>
     <string name="custom_url_scheme">ru.vetassistant.app</string>
+    <!-- T-220: подписи статического ярлыка «Составить рацион». -->
+    <string name="shortcut_nutrition_short">Составить рацион</string>
+    <string name="shortcut_nutrition_long">План питания питомца</string>
+    <string name="shortcut_nutrition_disabled">Раздел питания сейчас недоступен</string>
 </resources>

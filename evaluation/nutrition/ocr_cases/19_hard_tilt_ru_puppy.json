@@ -1,0 +1,19 @@
+{
+  "difficulty": "hard",
+  "description": "Наклон: кириллическая 'З' в '3900 ккал/кг'",
+  "species": "dog",
+  "life_stage": "puppy",
+  "form": "dry",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 30.0,
+    "fat": 18.0,
+    "fiber": 3.0,
+    "ash": 8.0,
+    "moisture": 11.0,
+    "calcium": 1.2,
+    "phosphorus": 0.9
+  },
+  "kcal_me_per_kg": 3900.0,
+  "warnings_contains": []
+}

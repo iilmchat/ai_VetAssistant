@@ -1,0 +1,19 @@
+{
+  "difficulty": "hard",
+  "description": "Блик: шум только в служебных словах и составе",
+  "species": "dog",
+  "life_stage": "adult",
+  "form": "dry",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 30.0,
+    "fat": 18.0,
+    "fiber": 4.0,
+    "ash": 8.0,
+    "moisture": 10.0,
+    "calcium": 1.4,
+    "phosphorus": 1.0
+  },
+  "kcal_me_per_kg": 3800.0,
+  "warnings_contains": []
+}

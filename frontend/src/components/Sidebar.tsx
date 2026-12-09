@@ -6,6 +6,7 @@ import {
   Download,
   Loader2,
   LogOut,
+  MessageSquare,
   PawPrint,
   Plus,
   RefreshCw,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   UserRound,
+  Utensils,
   Wrench,
   X,
 } from 'lucide-react'
@@ -45,6 +47,9 @@ interface SidebarProps {
   patientsError: string | null
   activePatientId: number | null
   onSelectPatient: (patientId: number | null) => void
+  activeView: 'chat' | 'nutrition'
+  onOpenChat: () => void
+  onOpenNutrition: () => void
   onOpenPatientCard: () => void
   onCreatePatient: () => void
   onRefreshPatients: () => void
@@ -94,6 +99,9 @@ export function Sidebar({
   patientsError,
   activePatientId,
   onSelectPatient,
+  activeView,
+  onOpenChat,
+  onOpenNutrition,
   onOpenPatientCard,
   onCreatePatient,
   onRefreshPatients,
@@ -171,6 +179,35 @@ export function Sidebar({
             <Download className="h-4 w-4 text-ink-soft" />
             {t('sidebar.export')}
           </button>
+
+          <div className="mt-3 grid grid-cols-2 gap-2" role="navigation">
+            <button
+              type="button"
+              onClick={onOpenChat}
+              aria-current={activeView === 'chat' ? 'page' : undefined}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-[12px] font-medium transition-colors ${
+                activeView === 'chat'
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-accent-strong'
+                  : 'border-line bg-tint text-ink-soft hover:bg-hover hover:text-ink'
+              }`}
+            >
+              <MessageSquare className="h-4 w-4" />
+              {t('nutrition.chat')}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenNutrition}
+              aria-current={activeView === 'nutrition' ? 'page' : undefined}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-[12px] font-medium transition-colors ${
+                activeView === 'nutrition'
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-accent-strong'
+                  : 'border-line bg-tint text-ink-soft hover:bg-hover hover:text-ink'
+              }`}
+            >
+              <Utensils className="h-4 w-4" />
+              {t('nutrition.nav')}
+            </button>
+          </div>
         </div>
 
         {isAdmin && (

@@ -94,6 +94,7 @@ class UserRead(BaseModel):
     created_at: datetime
     is_admin: bool = False
     must_change_password: bool = False
+    is_nutrition_reviewer: bool = False
 
 
 class AuthResponse(BaseModel):

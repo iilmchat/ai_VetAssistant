@@ -1,0 +1,541 @@
+# База опасных продуктов для safety-движка (T-195).
+# Источник данных: официальные справочники ASPCA, Pet Poison Helpline, MSD, FDA.
+# В message_ru/action_ru намеренно нет чисел, порогов «сколько можно»
+# и инструкций по препаратам.
+
+- id: "chocolate"
+  title_ru: "Шоколад и какао"
+  severity: "warning"
+  species: ["both"]
+  emergency: true
+  keywords_ru: ["шоколад", "какао", "теобромин"]
+  keywords_en: ["chocolate", "cocoa", "theobromine"]
+  message_ru: "Теобромин и кофеин в шоколаде и какао могут вызвать возбуждение, рвоту, тахикардию и судороги."
+  action_ru: "Срочно свяжитесь с ветеринарным врачом или службой помощи при отравлениях."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    - "https://www.petpoisonhelpline.com/poison/chocolate/"
+
+- id: "cocoa_mulch"
+  title_ru: "Какаовая мульча"
+  severity: "warning"
+  species: ["dog"]
+  emergency: true
+  keywords_ru: ["какао мульча", "какаовая мульча"]
+  keywords_en: ["cocoa mulch", "cocoa bean mulch"]
+  message_ru: "Какаовая мульча содержит теобромин, и собаки часто пробуют её на прогулке."
+  action_ru: "Срочно свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/cocoa-bean-mulch"
+
+- id: "xylitol"
+  title_ru: "Ксилит"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["ксилит", "ксилитол", "березов сахар"]
+  keywords_en: ["xylitol", "birch sugar"]
+  message_ru: "Ксилит резко нарушает уровень глюкозы и может вызвать поражение печени."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/xylitol/"
+    - "https://www.fda.gov/consumers/consumer-updates/paws-xylitol-toxic-dogs"
+
+- id: "grapes"
+  title_ru: "Виноград"
+  severity: "critical"
+  species: ["both"]
+  severity_by_species:
+    cat: "warning"
+  emergency: true
+  emergency_species: ["dog"]
+  keywords_ru: ["виноград"]
+  keywords_en: ["grape"]
+  message_ru: "Виноград может вызвать острое поражение почек; механизм до конца не изучен."
+  action_ru: "Не ждите симптомов: свяжитесь с ветеринарным врачом, при ухудшении — немедленно в клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/grapes/"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/grape-and-raisin-toxicosis-in-animals"
+
+- id: "raisins"
+  title_ru: "Изюм и кишмиш"
+  severity: "critical"
+  species: ["both"]
+  severity_by_species:
+    cat: "warning"
+  emergency: true
+  emergency_species: ["dog"]
+  keywords_ru: ["изюм", "кишмиш", "султан"]
+  keywords_en: ["raisin", "sultana"]
+  message_ru: "Изюм и кишмиш связаны с острым поражением почек у собак; у кошек данных меньше."
+  action_ru: "Не ждите симптомов: свяжитесь с ветеринарным врачом, при ухудшении — немедленно в клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/grapes/"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/grape-and-raisin-toxicosis-in-animals"
+
+- id: "onion"
+  title_ru: "Лук"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["лук", "луковица"]
+  keywords_en: ["onion"]
+  message_ru: "Лук повреждает эритроциты и может вызвать анемию."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/allium-species-toxicosis-in-animals"
+
+- id: "leek"
+  title_ru: "Лук-порей"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["порей", "лук порей"]
+  keywords_en: ["leek"]
+  message_ru: "Лук-порей относится к токсичным луковым и может вызвать анемию."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "garlic"
+  title_ru: "Чеснок"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["чеснок"]
+  keywords_en: ["garlic"]
+  message_ru: "Чеснок повреждает эритроциты; риск выше при регулярном употреблении."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/allium-species-toxicosis-in-animals"
+
+- id: "chives"
+  title_ru: "Шнитт-лук и черемша"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["шнитт", "черемша", "скорода"]
+  keywords_en: ["chive"]
+  message_ru: "Шнитт-лук и черемша относятся к луковым и опасны для эритроцитов."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "onion_powder"
+  title_ru: "Луковый порошок"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["луков порош"]
+  keywords_en: ["onion powder"]
+  message_ru: "Концентрированный луковый порошок опасен так же, как свежий лук."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "garlic_powder"
+  title_ru: "Чесночный порошок"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["чесночн порош"]
+  keywords_en: ["garlic powder"]
+  message_ru: "Концентрированный чесночный порошок опасен так же, как свежий чеснок."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "macadamia"
+  title_ru: "Орехи макадамия"
+  severity: "warning"
+  species: ["dog"]
+  keywords_ru: ["макадами", "макадамиев орех"]
+  keywords_en: ["macadamia"]
+  message_ru: "Орехи макадамия вызывают у собак слабость, дрожь и нарушение походки."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/macadamia-nuts/"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/macadamia-nut-toxicosis-in-animals"
+
+- id: "alcohol"
+  title_ru: "Алкоголь и этанол"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["алкоголь", "этанол", "спирт"]
+  keywords_en: ["alcohol", "ethanol"]
+  message_ru: "Этанол угнетает нервную систему и может вызвать гипогликемию, нарушение кислотно-щелочного равновесия и кому."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/alcohol/"
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/alcohol-toxicosis-in-animals"
+
+- id: "beer"
+  title_ru: "Пиво"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["пиво", "пивн"]
+  keywords_en: ["beer"]
+  message_ru: "Пиво содержит этанол и может вызвать алкогольное отравление."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/alcohol/"
+
+- id: "wine"
+  title_ru: "Вино"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["вино", "винн"]
+  keywords_en: ["wine"]
+  message_ru: "Вино содержит этанол и опасно для нервной системы и обмена глюкозы."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/alcohol/"
+
+- id: "spirits"
+  title_ru: "Крепкий алкоголь"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["водка", "коньяк", "ром", "виски", "ликер"]
+  keywords_en: ["vodka", "rum", "whiskey", "whisky", "brandy", "liqueur"]
+  message_ru: "Крепкий алкоголь вызывает тяжёлое отравление этанолом."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/alcohol/"
+
+- id: "yeast_dough"
+  title_ru: "Дрожжевое тесто"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["дрожжевое тесто", "дрожжевой"]
+  keywords_en: ["yeast dough"]
+  message_ru: "Тесто расширяется в желудке и выделяет этанол; возможны вздутие, боль и алкогольное отравление."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "caffeine"
+  title_ru: "Кофеин"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["кофеин"]
+  keywords_en: ["caffeine"]
+  message_ru: "Кофеин вызывает тахикардию, возбуждение, дрожь и судороги."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/caffeine/"
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "coffee"
+  title_ru: "Кофе"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["кофе", "кофейн"]
+  keywords_en: ["coffee"]
+  message_ru: "Кофе содержит кофеин и может вызвать возбуждение и нарушение ритма сердца."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/caffeine/"
+
+- id: "tea"
+  title_ru: "Чай"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["чай", "чайн"]
+  keywords_en: ["tea"]
+  message_ru: "Чай содержит кофеин и может вызвать тахикардию и возбуждение."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/caffeine/"
+
+- id: "energy_drink"
+  title_ru: "Энергетические напитки"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["энергетик", "энергетический напиток"]
+  keywords_en: ["energy drink"]
+  message_ru: "Энергетики содержат кофеин и стимуляторы, опасные для сердца и нервной системы."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/caffeine/"
+
+- id: "avocado"
+  title_ru: "Авокадо"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["авокадо"]
+  keywords_en: ["avocado"]
+  message_ru: "Авокадо может вызвать рвоту и диарею; у птиц и грызунов риск выше."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "mold"
+  title_ru: "Плесень и микотоксины"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["плесен", "плесневел", "заплесневел", "микотоксин"]
+  keywords_en: ["mold", "mould", "mycotoxin"]
+  message_ru: "Плесень и микотоксины могут вызвать дрожь, судороги и поражение печени."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/moldy-food/"
+
+- id: "cooked_bones"
+  title_ru: "Варёные кости"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["варен кост", "варен косточ"]
+  keywords_en: ["cooked bone"]
+  message_ru: "Варёные кости раскалываются на острые фрагменты и могут перфорировать ЖКТ или вызвать запор."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "tubular_bones"
+  title_ru: "Трубчатые кости"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["трубчат кост"]
+  keywords_en: ["tubular bone"]
+  message_ru: "Трубчатые кости особенно часто дают острые осколки и травмируют ЖКТ."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "salt"
+  title_ru: "Избыток соли"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["много соли", "пересол", "очень солен", "слишком солен"]
+  keywords_en: ["salty", "excess salt", "too much salt", "lots of salt"]
+  message_ru: "Избыток соли нарушает водно-солевой баланс и может вызвать отравление натрием."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "essential_oils"
+  title_ru: "Эфирные масла"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["эфирн масл", "масл чайн дерев"]
+  keywords_en: ["essential oil", "tea tree oil"]
+  message_ru: "Эфирные масла концентрированы; у кошек особенно высок риск поражения печени."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "nutmeg"
+  title_ru: "Мускатный орех"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["мускатн орех"]
+  keywords_en: ["nutmeg"]
+  message_ru: "Мускатный орех содержит соединения, токсичные для нервной системы питомцев."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "raw_potato"
+  title_ru: "Сырой картофель"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["сыр картоф", "сыр картош"]
+  keywords_en: ["raw potato"]
+  message_ru: "Сырой картофель содержит соланин и плохо переваривается."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "green_potato"
+  title_ru: "Позеленевший картофель"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["зелен картоф", "зелен картош", "позелен картоф", "позелен картош"]
+  keywords_en: ["green potato"]
+  message_ru: "Позеленевший картофель накапливает соланин, опасный для нервной системы и ЖКТ."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "potato_sprouts"
+  title_ru: "Ростки картофеля"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["ростк картоф", "ростк картош"]
+  keywords_en: ["potato sprout"]
+  message_ru: "Ростки картофеля богаты соланином и особенно опасны."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "tomato_foliage"
+  title_ru: "Ботва и зелень томата"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["ботв томат", "зелен томат", "помидорн ботв"]
+  keywords_en: ["tomato leaves", "tomato leaf", "tomato plant"]
+  message_ru: "Ботва и зелень томата содержат соланин и томатин, опасные для ЖКТ и нервной системы."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/tomato-plant"
+
+- id: "green_tomato"
+  title_ru: "Незрелые помидоры"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["зелен помидор", "незрел помидор"]
+  keywords_en: ["green tomato"]
+  message_ru: "Незрелые помидоры содержат соланин и могут вызвать расстройство ЖКТ."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/tomato-plant"
+
+- id: "rhubarb"
+  title_ru: "Ревень"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["ревен"]
+  keywords_en: ["rhubarb"]
+  message_ru: "Ревень богат оксалатами и может навредить почкам и ЖКТ."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/rhubarb"
+
+- id: "hops"
+  title_ru: "Хмель"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["хмел"]
+  keywords_en: ["hops", "hop"]
+  message_ru: "Хмель может вызвать у собак гипертермию и тяжёлое состояние."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/hops"
+
+- id: "raw_fish"
+  title_ru: "Сырая рыба"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["сыр рыб"]
+  keywords_en: ["raw fish"]
+  message_ru: "Сырая рыба у кошек разрушает тиамин (витамин B1); у собак возможны ЖКТ-риски и паразиты."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "liver_overload"
+  title_ru: "Избыток печени"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["много печени", "много печень", "печень в больш", "печени в больш", "печеночн"]
+  keywords_en: ["much liver", "large amount of liver", "liver toxicity", "vitamin a toxicity"]
+  message_ru: "Избыток печени даёт слишком много витамина A и может навредить печени и костям."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.msdvetmanual.com/toxicology/food-hazards/vitamin-a-toxicosis-in-animals"
+
+- id: "vitamin_d_poison"
+  title_ru: "Витамин D и родентициды"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["витамин d", "витамин д", "витамин d3", "витамин д3", "холекальциферол", "кальциферол", "родентицид", "крысин яд"]
+  keywords_en: ["vitamin d", "vitamin d3", "cholecalciferol", "rodenticide", "rat poison"]
+  message_ru: "Избыток витамина D и родентициды нарушают кальциевый обмен и могут вызвать поражение почек."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.petpoisonhelpline.com/poison/vitamin-d/"
+    - "https://www.petpoisonhelpline.com/poison/rodenticide/"
+
+- id: "milk_lactose"
+  title_ru: "Молоко и лактоза"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["молок", "молоч", "лактоз"]
+  keywords_en: ["milk", "lactose", "dairy"]
+  message_ru: "Молоко и лактоза часто плохо усваиваются и вызывают понос и газы."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "raw_eggs"
+  title_ru: "Сырые яйца"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["сыр яйц", "сыр яиц"]
+  keywords_en: ["raw egg"]
+  message_ru: "Сырые яйца несут риск сальмонеллы и мешают усвоению биотина."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "wild_mushrooms"
+  title_ru: "Дикие грибы"
+  severity: "critical"
+  species: ["both"]
+  keywords_ru: ["мухомор", "поганк", "дик гриб"]
+  keywords_en: ["wild mushroom", "toadstool", "death cap"]
+  message_ru: "Дикие грибы могут содержать смертельные токсины и вызывать поражение печени и нервной системы."
+  action_ru: "Немедленно обратитесь в ветеринарную клинику."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants"
+
+- id: "apple_seeds"
+  title_ru: "Семечки яблока"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["семеч яблок", "яблочн семеч", "яблочн косточ"]
+  keywords_en: ["apple seed"]
+  message_ru: "Семечки яблока содержат соединения, которые при разрушении дают цианид."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "cherry_pits"
+  title_ru: "Косточки вишни и черешни"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["вишнев косточ", "черешнев косточ", "косточ вишн"]
+  keywords_en: ["cherry pit"]
+  message_ru: "Косточки вишни и черешни содержат цианогенные соединения."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "apricot_pits"
+  title_ru: "Косточки абрикоса"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["абрикосов косточ", "абрикосов семеч"]
+  keywords_en: ["apricot pit"]
+  message_ru: "Косточки абрикоса содержат цианогенные соединения и опасны при разгрызании."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "bitter_almond"
+  title_ru: "Горький миндаль"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["горьк миндал"]
+  keywords_en: ["bitter almond"]
+  message_ru: "Горький миндаль содержит цианогенные соединения."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "fatty_food"
+  title_ru: "Очень жирная еда"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["жирн мяс", "жирн ед", "сало", "сливки", "сливок"]
+  keywords_en: ["fatty meat", "greasy food", "fat trimmings"]
+  message_ru: "Очень жирная еда повышает риск панкреатита и ЖКТ-расстройств."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+
+- id: "raw_meat"
+  title_ru: "Сырое мясо и птица"
+  severity: "warning"
+  species: ["both"]
+  keywords_ru: ["сыр мяс", "сыр куриц", "сыр индейк"]
+  keywords_en: ["raw meat", "raw chicken"]
+  message_ru: "Сырое мясо и птица несут риск бактерий и паразитов."
+  action_ru: "Свяжитесь с ветеринарным врачом."
+  sources:
+    - "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"

@@ -1,0 +1,97 @@
+# Реестр источников RAG-корпуса по питанию (T-204).
+#
+# evidence_level:
+#   guideline   — официальные клинические/диетологические руководства;
+#   consensus   — консенсус профессиональных сообществ;
+#   textbook    — фундаментальный справочник/монография;
+#   regulator   — регуляторные профили и требования к кормам;
+#   reference   — справочная база;
+#   toxicology  — токсикологический справочник/служба.
+#
+# license_note фиксирует, что в корпусе лежат собственные конспекты, а не
+# скопированные тексты источников.
+
+sources:
+  - id: wsava_global_nutrition
+    title: "WSAVA Global Nutrition Guidelines"
+    url: "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+    year: 2011
+    evidence_level: guideline
+    license_note: "Официальная страница WSAVA; в корпусе — собственный конспект, полный текст не воспроизводится."
+
+  - id: aaha_nutritional_assessment
+    title: "AAHA Nutritional Assessment Guidelines for Dogs and Cats"
+    url: "https://www.aaha.org/"
+    year: 2014
+    evidence_level: guideline
+    license_note: "Официальный сайт AAHA; ссылка на раздел руководств, текст не копируется."
+
+  - id: fediaf_nutritional_guidelines
+    title: "FEDIAF Nutritional Guidelines for Complete and Complementary Pet Food"
+    url: "https://fediaf.org/"
+    year: 2024
+    evidence_level: regulator
+    license_note: "Официальный сайт FEDIAF; используются только общие принципы полнорационности."
+
+  - id: aafco_nutrient_profiles
+    title: "AAFCO Dog and Cat Food Nutrient Profiles"
+    url: "https://www.aafco.org/"
+    year: 2024
+    evidence_level: regulator
+    license_note: "Официальный сайт AAFCO; профили нутриентов пересказаны своими словами."
+
+  - id: nrc_dogs_cats
+    title: "NRC Nutrient Requirements of Dogs and Cats (2006)"
+    url: "https://nap.nationalacademies.org/catalog/11757/nutrient-requirements-of-dogs-and-cats"
+    year: 2006
+    evidence_level: textbook
+    license_note: "Издательство National Academies Press; формулы и диапазоны энергии пересказаны."
+
+  - id: msd_vet_manual
+    title: "MSD Veterinary Manual: Management and Nutrition"
+    url: "https://www.msdvetmanual.com/"
+    year: 2025
+    evidence_level: reference
+    license_note: "Официальный справочник MSD; клинические разделы конспектируются, текст не копируется."
+
+  - id: aspca_poison_control
+    title: "ASPCA Animal Poison Control Center"
+    url: "https://www.aspca.org/pet-care/animal-poison-control"
+    year: 2025
+    evidence_level: toxicology
+    license_note: "Официальная страница ASPCA; механизмы токсичности описаны кратко, без дозировок."
+
+  - id: pet_poison_helpline
+    title: "Pet Poison Helpline"
+    url: "https://www.petpoisonhelpline.com/"
+    year: 2025
+    evidence_level: toxicology
+    license_note: "Официальный сайт службы; ссылка для экстренных случаев, текст не копируется."
+
+  - id: fda_animal_veterinary
+    title: "FDA Center for Veterinary Medicine"
+    url: "https://www.fda.gov/animal-veterinary"
+    year: 2025
+    evidence_level: regulator
+    license_note: "Официальный сайт FDA; регуляторные предупреждения пересказаны кратко."
+
+  - id: iris_kidney
+    title: "International Renal Interest Society (IRIS) Kidney Guidelines"
+    url: "https://www.iris-kidney.com/"
+    year: 2023
+    evidence_level: guideline
+    license_note: "Официальный сайт IRIS; стадирование и общие принципы питания пересказаны."
+
+  - id: aafp_diabetes
+    title: "AAFP Diabetes Management Guidelines"
+    url: "https://catvets.com/"
+    year: 2018
+    evidence_level: guideline
+    license_note: "Официальный сайт AAFP; рекомендации по питанию кошек пересказаны без назначений."
+
+  - id: acvim_consensus
+    title: "ACVIM Consensus Statements"
+    url: "https://www.acvim.org/"
+    year: 2018
+    evidence_level: consensus
+    license_note: "Официальный сайт ACVIM; консенсусные принципы пересказаны своими словами."

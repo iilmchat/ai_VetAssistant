@@ -1,0 +1,21 @@
+{
+  "difficulty": "clean",
+  "description": "EN, влажный корм для котят, ккал/кг",
+  "species": "cat",
+  "life_stage": "kitten",
+  "form": "wet",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 11.0,
+    "fat": 6.0,
+    "fiber": 1.0,
+    "ash": 2.0,
+    "moisture": 79.0,
+    "calcium": 0.3,
+    "phosphorus": 0.25
+  },
+  "kcal_me_per_kg": 1050.0,
+  "warnings_contains": [
+    "kcal_out_of_range"
+  ]
+}

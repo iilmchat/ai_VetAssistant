@@ -1,0 +1,21 @@
+{
+  "difficulty": "clean",
+  "description": "EN, лакомство для кошек, неполный анализ",
+  "species": "cat",
+  "life_stage": "all",
+  "form": "treat",
+  "is_complete": false,
+  "guaranteed_analysis": {
+    "protein": 30.0,
+    "fat": 15.0,
+    "fiber": null,
+    "ash": null,
+    "moisture": 12.0,
+    "calcium": null,
+    "phosphorus": null
+  },
+  "kcal_me_per_kg": 3400.0,
+  "warnings_contains": [
+    "incomplete_analysis"
+  ]
+}

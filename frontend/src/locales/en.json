@@ -40,13 +40,19 @@
   "notification": {
     "dismiss": "Dismiss notification",
     "openCard": "Open card",
-    "patientCreated": { "title": "Pet card created" },
+    "patientCreated": {
+      "title": "Pet card created"
+    },
     "patientNotFound": {
       "title": "Pet not found",
       "body": "Card #{{id}} is unavailable. Refresh your pet list."
     },
-    "reminderCreated": { "title": "Reminder created" },
-    "appointmentCreated": { "title": "Appointment created" },
+    "reminderCreated": {
+      "title": "Reminder created"
+    },
+    "appointmentCreated": {
+      "title": "Appointment created"
+    },
     "feedbackQueued": {
       "title": "Rating saved",
       "body": "We'll send it automatically when you're online."
@@ -253,12 +259,14 @@
     "tabs": {
       "requests": "Requests",
       "users": "Users",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "nutrition": "Nutrition"
     },
     "subtitles": {
       "requests": "Service access requests",
       "users": "Blocking and deleting accounts",
-      "analytics": "Model and RAG usage"
+      "analytics": "Model and RAG usage",
+      "nutrition": "Clinical review of plans and recipes"
     },
     "filters": {
       "pending": "Pending",
@@ -294,7 +302,85 @@
     "copied": "Copied",
     "copy": "Copy",
     "copyFailed": "Could not copy — select the password manually.",
-    "done": "Done"
+    "done": "Done",
+    "nutrition": {
+      "queueHint": "Pending review queue, SLA {{hours}} h",
+      "refresh": "Refresh",
+      "loading": "Loading the review queue…",
+      "empty": "The queue is empty — everything is reviewed.",
+      "noticeClose": "Hide message",
+      "filters": {
+        "all": "All types",
+        "plan": "Plans",
+        "recipe": "Recipes"
+      },
+      "counts": "Plans: {{plans}} · recipes: {{recipes}} · total: {{total}}",
+      "table": {
+        "type": "Type",
+        "patient": "Patient",
+        "status": "Status",
+        "created": "Created",
+        "sla": "Age / SLA",
+        "comment": "Comment",
+        "actions": "Actions"
+      },
+      "kind": {
+        "plan": "Feeding plan",
+        "recipe": "Home recipe"
+      },
+      "ids": {
+        "plan": "Plan #{{id}}",
+        "recipe": "Recipe #{{id}}",
+        "patient": "Patient #{{id}}",
+        "rules": "Rules {{version}}"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "changes_requested": "Changes requested",
+        "rejected": "Rejected"
+      },
+      "age": {
+        "justNow": "Just now",
+        "hours": "{{count}} h",
+        "days": "{{count}} d"
+      },
+      "sla": {
+        "overdue": "SLA overdue",
+        "limit": "Limit {{hours}} h"
+      },
+      "actions": {
+        "approve": "Approve",
+        "changes": "Request changes",
+        "reject": "Reject"
+      },
+      "decide": {
+        "approveTitle": "Approve the plan or recipe?",
+        "changesTitle": "Request changes",
+        "rejectTitle": "Reject the plan or recipe",
+        "reviewId": "· review #{{id}}",
+        "body": "The decision for patient #{{patient}} goes to the immutable audit and becomes visible to the owner.",
+        "commentLabel": "Comment (required)",
+        "commentOptional": "Comment (optional)",
+        "commentPlaceholder": "What to check or fix",
+        "commentRequired": "This decision requires a comment.",
+        "commentTooLong": "The comment exceeds 2000 characters."
+      },
+      "notices": {
+        "decided": "The decision is saved and the queue is refreshed."
+      },
+      "errors": {
+        "selfReview": "You cannot review your own plan or recipe. Assign the request to another reviewer.",
+        "invalidState": "The request is already closed or its status changed. Refresh the queue.",
+        "notFound": "The request was not found — it may have been deleted or closed.",
+        "forbidden": "Not enough permissions: the clinical reviewer role is required."
+      },
+      "close": "Close",
+      "cancel": "Cancel",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{total}}"
+    }
   },
   "adminUsers": {
     "searchAria": "Search users by email",
@@ -414,6 +500,761 @@
     "toolCalls": "Tool calls:",
     "unknownDate": "unknown date",
     "ownerLabel": "User"
+  },
+  "nutrition": {
+    "nav": "Nutrition",
+    "chat": "Chat",
+    "subtitle": "Your pet's profile, energy needs and feeding plan",
+    "selectPatient": "Pet",
+    "retry": "Retry",
+    "loading": "Loading the nutrition section…",
+    "errorTitle": "Could not load the data",
+    "tabs": {
+      "overview": "Overview",
+      "plan": "Plan",
+      "foods": "Foods",
+      "catalog": "Catalog",
+      "recipes": "Recipes",
+      "diary": "Diary",
+      "soon": "Soon"
+    },
+    "catalog": {
+      "title": "Food catalog",
+      "subtitle": "Open Pet Food Facts catalog: search by brand, name and barcode.",
+      "tabs": {
+        "search": "Search",
+        "barcode": "Barcode",
+        "scanner": "Scanner"
+      },
+      "searchLabel": "Search the catalog",
+      "searchPlaceholder": "Brand, name or barcode",
+      "filterAllSpecies": "All species",
+      "filterAllStages": "All stages",
+      "loading": "Searching the catalog…",
+      "loadError": "Could not load the catalog",
+      "emptyTitle": "Nothing found",
+      "emptyBody": "Try another query or add a food manually.",
+      "totalCount": "Found: {{count}}",
+      "pageOf": "Page {{page}} of {{pages}}",
+      "prev": "Back",
+      "next": "Next",
+      "badge": {
+        "open": "Open catalog"
+      },
+      "attribution": "Contains Open Pet Food Facts data available under the ODbL license.",
+      "attributionLicense": "ODbL 1.0",
+      "attributionSource": "openpetfoodfacts.org",
+      "useInPlan": "Use in plan",
+      "scanLabel": "Photograph the label",
+      "barcode": {
+        "title": "Barcode lookup",
+        "subtitle": "Enter the barcode from the package or scan it with the camera.",
+        "label": "Barcode",
+        "placeholder": "For example, 4600000000001",
+        "submit": "Find",
+        "searching": "Searching…",
+        "empty": "Enter a barcode.",
+        "scanCamera": "Scan with camera",
+        "scanning": "Scanning…",
+        "cameraUnavailable": "Camera scanning is unavailable — enter the barcode manually.",
+        "cameraEmpty": "Barcode not recognised. Try again or enter it manually.",
+        "cameraFailed": "Could not open the camera. Enter the barcode manually.",
+        "error": "Could not find the product. Check your connection.",
+        "notFoundTitle": "Food not found",
+        "notFoundBody": "The catalog has no product with this barcode. Photograph the ingredients and guaranteed analysis."
+      }
+    },
+    "disclaimer": "Estimated requirement. Not a veterinary prescription.",
+    "vetReview": {
+      "title": "Veterinary review required",
+      "body": "With a medical condition, pregnancy, lactation or growth, the plan is only a guide. Discuss it with a veterinarian.",
+      "cta": "Questions for the vet",
+      "short": "Review needed"
+    },
+    "plan": {
+      "title": "Feeding plan",
+      "rer": "RER",
+      "mer": "MER",
+      "water": "Water",
+      "portion": "Portion",
+      "schedule": "Feeding schedule",
+      "saveDraft": "Save draft",
+      "activate": "Activate",
+      "download": "Download",
+      "kcalPerDay": "kcal per day",
+      "mealsPerDay": "meals per day",
+      "statusDraft": "Draft",
+      "statusActive": "Active",
+      "statusArchived": "Archived",
+      "status": "Status",
+      "flags": "Flags",
+      "sources": "Sources",
+      "foodLabel": "Food",
+      "versionValue": "Version {{version}}",
+      "mealsValue": "Meals per day: {{count}}",
+      "noItems": "The plan has no food items yet."
+    },
+    "scan": {
+      "title": "Food scanner",
+      "subtitle": "Photograph the ingredients and guaranteed analysis up close, without glare.",
+      "capture": "Take a photo",
+      "gallery": "Gallery",
+      "upload": "Upload from gallery",
+      "emptyTitle": "Label photo",
+      "emptyBody": "Capture the ingredients and guaranteed analysis. JPEG, PNG and WebP up to 8 MB are supported.",
+      "formatsHint": "JPEG, PNG, WebP · up to 8 MB · resized to 2048 px",
+      "previewAlt": "Label preview",
+      "uploading": "Uploading the photo…",
+      "uploadingHint": "Uploading: {{percent}}%",
+      "cancelUpload": "Cancel",
+      "processing": "Reading the label…",
+      "processingHint": "This usually takes a few seconds. You can wait here.",
+      "timeout": "Processing took too long. Please try again.",
+      "review": "Check the recognised values",
+      "checkTitle": "Check the values",
+      "checkText": "Recognition was uncertain. Compare the fields with the label and correct them if needed.",
+      "confirm": "Confirm and save",
+      "confirmHint": "The food is created only after confirmation. We analyse the label, not the food in the bowl.",
+      "limitations": "We analyse the label, not the food in the bowl",
+      "retake": "Retake",
+      "newScan": "New scan",
+      "savedTitle": "Food saved",
+      "kcalMissing": "kcal/kg not recognised",
+      "addToPlan": "Add to plan",
+      "permission": {
+        "title": "No camera access",
+        "text": "Allow camera and photo access in Android settings: Settings → Apps → VetAssistant → Permissions."
+      },
+      "offline": {
+        "savedTitle": "Photo queued",
+        "saved": "Photo saved, we will send it when you are back online",
+        "queuedTitle": "Queued photos",
+        "queued": "Queued: {{count}}. We will send it automatically when you are back online."
+      },
+      "status": {
+        "pending": "Queued",
+        "processing": "Processing",
+        "needsReview": "Needs review",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "confidence": {
+        "label": "Recognition confidence",
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "warnings": {
+        "conflicting_label": "Components add up to more than 100 % — check the label.",
+        "incomplete_analysis": "The guaranteed analysis is incomplete.",
+        "missing_calories": "Calorie content was not recognised.",
+        "species_unknown": "The animal species was not recognised.",
+        "kcal_out_of_range": "Calorie content is outside the usual 2000–6000 kcal/kg range."
+      },
+      "errors": {
+        "title": "Could not process the photo",
+        "imageTooLarge": "The file is larger than 8 MB. Reduce it or retake the photo.",
+        "unsupportedFormat": "JPEG, PNG and WebP are supported.",
+        "ocrUnavailable": "Recognition is temporarily unavailable. Enter the data manually.",
+        "analysisFailed": "Could not process the photo. Try again.",
+        "imageUnreadable": "Could not read the image. Retake the photo.",
+        "rateLimited": "Too many photos. Try again in an hour.",
+        "network": "No connection to the server. Check your network.",
+        "uploadFailed": "Could not upload or check the photo. Try again.",
+        "offlineImageTooLarge": "Photos in the offline queue must be 2 MB or smaller. Retake the photo or choose a smaller one.",
+        "offlineSaveFailed": "Could not save the photo on this device. Try again.",
+        "cameraUnavailable": "The camera is not available on this device. Upload a photo from the gallery.",
+        "cameraFailed": "Could not open the camera. Try again or upload a photo from the gallery.",
+        "brandRequired": "Enter the brand.",
+        "productNameRequired": "Enter the product name.",
+        "numberInvalid": "Check the numeric fields.",
+        "gaRange": "Guaranteed analysis values must be between 0 and 100 %.",
+        "kcalRange": "Calorie content must be greater than 0."
+      }
+    },
+    "food": {
+      "title": "My foods",
+      "subtitle": "Your own and curated foods: search, filters and evaluation for the pet.",
+      "myFoods": "My foods",
+      "scannerTab": "Scanner",
+      "complete": "Complete food",
+      "incomplete": "Complementary food",
+      "unknown": "Completeness unknown",
+      "add": "Add food",
+      "addManual": "Add manually",
+      "edit": "Edit",
+      "delete": "Delete",
+      "empty": "Add a food manually or photograph the label.",
+      "emptyTitle": "No foods yet",
+      "searchPlaceholder": "Search by brand or name",
+      "searchLabel": "Search foods",
+      "loadError": "Could not load foods",
+      "deleteError": "Could not delete the food",
+      "filterAllSpecies": "All species",
+      "filterAllStages": "All stages",
+      "kcalMissing": "kcal not specified",
+      "unitKcalKg": "kcal/kg",
+      "curatedReadOnly": "Read only",
+      "evaluate": "Evaluate",
+      "toPlan": "To plan",
+      "editNamed": "Edit: {{name}}",
+      "deleteNamed": "Delete: {{name}}",
+      "deleteConfirm": "Delete “{{name}}”? It will disappear from the library.",
+      "cancel": "Cancel",
+      "totalCount": "Found: {{count}}",
+      "pageOf": "Page {{page}} of {{pages}}",
+      "prev": "Previous",
+      "next": "Next",
+      "species": {
+        "dog": "Dog",
+        "cat": "Cat",
+        "both": "Dogs and cats"
+      },
+      "lifeStages": {
+        "puppy": "Puppy",
+        "kitten": "Kitten",
+        "adult": "Adult",
+        "senior": "Senior",
+        "all": "All life stages"
+      },
+      "forms": {
+        "dry": "Dry",
+        "wet": "Wet",
+        "semi_moist": "Semi-moist",
+        "treat": "Treat",
+        "complementary": "Complementary"
+      },
+      "sources": {
+        "manual": "Manual",
+        "label_photo": "Label photo",
+        "curated": "Curated",
+        "catalog": "Catalog",
+        "open_pet_food_facts": "Open catalog"
+      },
+      "ga": {
+        "title": "Guaranteed analysis",
+        "protein": "Protein",
+        "fat": "Fat",
+        "fiber": "Fiber",
+        "ash": "Ash",
+        "moisture": "Moisture",
+        "calcium": "Calcium",
+        "phosphorus": "Phosphorus"
+      },
+      "fields": {
+        "brand": "Brand",
+        "productName": "Product name",
+        "species": "Species",
+        "lifeStage": "Life stage",
+        "form": "Form",
+        "completeness": "Completeness",
+        "kcal": "Calories, kcal/kg",
+        "ingredients": "Ingredients",
+        "aafco": "Completeness statement"
+      },
+      "form": {
+        "titleCreate": "New food",
+        "titleEdit": "Edit food",
+        "back": "Back to foods",
+        "save": "Save food",
+        "cancel": "Cancel",
+        "errors": {
+          "title": "Check the form",
+          "brandRequired": "Enter the brand.",
+          "productNameRequired": "Enter the product name.",
+          "numberInvalid": "Check the numeric fields.",
+          "gaRange": "Guaranteed analysis values must be between 0 and 100 %.",
+          "kcalRange": "Calorie content must be greater than 0."
+        }
+      },
+      "evaluation": {
+        "title": "Suitable for the pet",
+        "matches": "Suitable",
+        "attention": "Needs attention",
+        "dryMatter": "Dry matter",
+        "caP": "Ca:P",
+        "caPRange": "Ca:P reference is 1.0–2.0. Compare foods on a dry-matter basis only.",
+        "noData": "Not enough data to evaluate.",
+        "disclaimer": "This is a reference estimate, not a veterinary prescription, and does not replace a vet consultation."
+      }
+    },
+    "review": {
+      "title": "Clinical review",
+      "pending": "Pending review",
+      "approved": "Approved",
+      "changesRequested": "Changes requested",
+      "rejected": "Rejected",
+      "submit": "Submit for review",
+      "queue": "Review queue",
+      "comment": "Comment",
+      "decide": "Save decision"
+    },
+    "recipes": {
+      "title": "Recipes",
+      "subtitle": "Home diet: ingredients, totals and nutritional adequacy",
+      "new": "New recipe",
+      "active": "Active",
+      "created": "Created {{date}}",
+      "emptyTitle": "No recipes yet",
+      "emptyBody": "Build a home diet from ingredients — the system calculates totals and adequacy.",
+      "loadError": "Could not load recipes",
+      "disclaimer": "Estimates only. Not a veterinary prescription.",
+      "status": {
+        "draft": "Draft",
+        "submitted": "In review",
+        "approved": "Approved",
+        "changes_requested": "Changes requested",
+        "rejected": "Rejected",
+        "archived": "Archived"
+      },
+      "builder": {
+        "createTitle": "New recipe",
+        "editTitle": "Home diet",
+        "back": "Back to recipes",
+        "settings": "Diet settings",
+        "name": "Name",
+        "namePlaceholder": "For example, chicken and rice",
+        "meals": "Meals per day (1–6)",
+        "cookingLoss": "Cooking loss (0–0.5)",
+        "cookingLossHint": "0 for raw, 0.2 for cooked; reduces protein and fat.",
+        "method": "Cooking method",
+        "ingredients": "Ingredients",
+        "searchLabel": "Search ingredients",
+        "searchPlaceholder": "Russian or English name, category",
+        "searching": "Searching…",
+        "noResults": "No ingredients found",
+        "add": "Add",
+        "supplement": "Supplement",
+        "composition": "Composition",
+        "itemsCount": "Ingredients: {{count}}",
+        "noItems": "Add at least one ingredient.",
+        "saving": "Saving…",
+        "saveDraft": "Save draft",
+        "savedTitle": "Draft saved",
+        "savedBody": "Totals and adequacy recalculated. The recipe can be submitted for review.",
+        "submitting": "Submitting…",
+        "submit": "Submit for review",
+        "submittedTitle": "Recipe submitted",
+        "submittedBody": "A nutritionist will review the diet and leave a comment.",
+        "activating": "Activating…",
+        "activate": "Activate",
+        "activatedTitle": "Recipe activated",
+        "activatedBody": "This is now the pet's main home diet.",
+        "alreadyActive": "The recipe is already active.",
+        "activateApprovedHint": "Veterinary nutritionist approval is required.",
+        "activateIncompleteHint": "Nutrient data is incomplete — activation is unavailable.",
+        "immutableHint": "An approved recipe cannot be edited. Create a new diet for changes.",
+        "lockedHint": "The recipe is in review or archived — editing is unavailable.",
+        "actions": "Actions"
+      },
+      "item": {
+        "ingredientFallback": "Ingredient #{{id}}",
+        "gramsAria": "Grams: {{name}}",
+        "stateAria": "State: {{name}}",
+        "removeAria": "Remove ingredient: {{name}}",
+        "raw": "Raw",
+        "cooked": "Cooked",
+        "gramsInvalid": "Enter a weight greater than 0 g."
+      },
+      "totals": {
+        "title": "Recipe totals",
+        "incomplete": "Incomplete data",
+        "kcal": "Calories",
+        "grams": "Weight",
+        "dm": "DM",
+        "protein": "Protein",
+        "fat": "Fat",
+        "caP": "Ca:P",
+        "taurine": "Taurine",
+        "arachidonic": "Arachidonic",
+        "portion": "MER portion: {{kcal}} kcal/day, {{grams}} g/day."
+      },
+      "adequacy": {
+        "title": "Nutritional adequacy",
+        "green": "No critical deficiencies found.",
+        "yellow": "There are warnings or ingredient data is incomplete.",
+        "red": "Critical deficiencies found — the diet cannot be activated without changes.",
+        "unknown": "Save the draft to calculate adequacy.",
+        "nutrientDataIncomplete": "Ingredient data is incomplete: deficiency may be understated and activation is blocked until clarified.",
+        "discuss": "Discuss with a veterinary nutritionist.",
+        "disclaimer": "This panel is not a prescription and does not replace clinical review.",
+        "severity": {
+          "critical": "Critical",
+          "warning": "Warning",
+          "info": "Info"
+        }
+      },
+      "review": {
+        "title": "Review status",
+        "pendingHint": "The recipe is awaiting a veterinary nutritionist's decision.",
+        "comment": "Nutritionist comment",
+        "noComment": "No comments yet.",
+        "edit": "Fix",
+        "resubmit": "Resubmit"
+      },
+      "nutrients": {
+        "protein": "protein",
+        "fat": "fat",
+        "calcium": "calcium",
+        "phosphorus": "phosphorus",
+        "taurine": "taurine",
+        "arachidonic_acid": "arachidonic acid",
+        "omega3": "omega-3",
+        "zinc": "zinc",
+        "iron": "iron",
+        "copper": "copper",
+        "vitamin_a": "vitamin A",
+        "vitamin_d": "vitamin D",
+        "vitamin_e": "vitamin E",
+        "conditions": "health conditions"
+      },
+      "findings": {
+        "protein_gap": "Protein is below the minimum level.",
+        "fat_gap": "Fat is below the minimum level.",
+        "ca_p_imbalance": "Calcium-to-phosphorus ratio is outside the target range.",
+        "calcium_gap": "Calcium is below the minimum level.",
+        "taurine_gap": "Taurine is below the feline requirement.",
+        "arachidonic_gap": "Arachidonic acid is below the feline requirement.",
+        "mineral_gap": "A mineral is below the recommended level.",
+        "vitamin_gap": "A vitamin is below the recommended level.",
+        "omega3_gap": "Omega-3 is low; add a source.",
+        "nutrient_data_incomplete": "Ingredient nutrient data is incomplete.",
+        "condition_review": "Clinical review is needed for the health conditions."
+      },
+      "errors": {
+        "title": "Action failed",
+        "generic": "Try again. If the error persists, contact support.",
+        "nameRequired": "Enter a recipe name.",
+        "itemsRequired": "Add at least one ingredient.",
+        "gramsRequired": "Each ingredient weight must be greater than 0 g.",
+        "mealsRange": "Meals per day must be between 1 and 6.",
+        "cookingLossRange": "Cooking loss must be between 0 and 0.5.",
+        "reviewRequired": "The recipe needs veterinary nutritionist approval — activation is not available yet.",
+        "nutrientDataIncomplete": "Nutrient data is incomplete. Clarify the composition and resubmit the recipe.",
+        "approvedImmutable": "An approved recipe cannot be edited.",
+        "notEditable": "This status does not allow editing the recipe.",
+        "notSubmittable": "The recipe cannot be submitted from this status.",
+        "duplicateIngredient": "This ingredient is already added.",
+        "ingredientNotFound": "Ingredient not found. Refresh the search."
+      }
+    },
+    "diary": {
+      "title": "Feeding diary",
+      "subtitle": "Feedings, calories and deviation from the plan for the period",
+      "tabs": {
+        "feeding": "Feedings",
+        "weight": "Weight",
+        "report": "Report"
+      },
+      "period": {
+        "from": "From",
+        "to": "To",
+        "days7": "7 days",
+        "days30": "30 days"
+      },
+      "loadError": "Could not load the diary",
+      "entries": "Entries: {{count}}",
+      "dayTotal": "{{kcal}} kcal per day",
+      "foodFallback": "Food #{{id}}",
+      "emptyTitle": "No entries yet",
+      "emptyBody": "Add a feeding from the plan or fill in the form — calories are calculated by the system.",
+      "addedTitle": "Feeding added",
+      "quick": {
+        "plan": "Fed according to plan",
+        "planHint": "{{food}} · {{grams}} g from the active plan",
+        "noPlan": "There is no active plan — add a feeding in the form below.",
+        "noItems": "The active plan has no items — add a feeding manually.",
+        "note": "Fed according to plan v{{version}}",
+        "adding": "Adding…",
+        "addedBody": "Calories were recalculated from the food."
+      },
+      "form": {
+        "title": "Add a feeding",
+        "food": "Food",
+        "foodPlaceholder": "Select a food",
+        "grams": "Grams",
+        "gramsPlaceholder": "For example, 90",
+        "eatenAt": "Date and time",
+        "note": "Note",
+        "notePlaceholder": "For example, did not eat everything",
+        "submit": "Add",
+        "saving": "Saving…",
+        "added": "Feeding saved. Calories are calculated from the food.",
+        "noFoods": "Add a food in the “Foods” section first."
+      },
+      "plan": {
+        "target": "Plan target: {{min}}–{{max}} kcal/day",
+        "today": "Today: {{kcal}} kcal",
+        "below": "{{delta}} kcal below target",
+        "above": "{{delta}} kcal above target",
+        "within": "Within the plan target"
+      },
+      "errors": {
+        "title": "The action could not be completed",
+        "foodRequired": "Select a food.",
+        "gramsRequired": "Enter a weight greater than 0 g.",
+        "foodMissingCalories": "The food has no calories. Add kcal/kg to the food card.",
+        "foodNotFound": "Food not found. Refresh the food list."
+      }
+    },
+    "weight": {
+      "title": "Weight and BCS",
+      "subtitle": "Body weight and condition trend",
+      "loadError": "Could not load measurements",
+      "emptyTitle": "No measurements yet",
+      "emptyBody": "Add the first weight and BCS to see the trend.",
+      "hint": "Weigh every 2–4 weeks at the same time of day.",
+      "form": {
+        "title": "Add a measurement",
+        "weight": "Weight, kg",
+        "weightPlaceholder": "For example, 24.5",
+        "bcs": "BCS (1–9)",
+        "bcsNone": "Not specified",
+        "date": "Measurement date",
+        "submit": "Save",
+        "saving": "Saving…",
+        "saved": "Measurement saved."
+      },
+      "chart": {
+        "title": "Weight chart",
+        "latest": "Latest weight: {{weight}} kg",
+        "weightLegend": "Weight",
+        "bcsLegend": "BCS 1–9",
+        "target": "Target {{weight}} kg"
+      },
+      "list": {
+        "title": "Measurements",
+        "bcsNone": "BCS not specified"
+      },
+      "errors": {
+        "title": "The action could not be completed",
+        "weightRequired": "Enter a weight.",
+        "weightRange": "Weight must be greater than 0 and less than 200 kg.",
+        "bcsRange": "BCS must be an integer from 1 to 9."
+      }
+    },
+    "report": {
+      "title": "Veterinary report",
+      "subtitle": "Profile, plan, weight and diary for the selected period",
+      "period": {
+        "from": "From",
+        "to": "To",
+        "days7": "7 days",
+        "days30": "30 days",
+        "days90": "90 days"
+      },
+      "generate": "Generate report",
+      "generating": "Generating…",
+      "download": "Download report",
+      "preview": "Preview",
+      "generatedAt": "Generated {{date}}",
+      "disclaimer": "This report is for reference only and does not replace a veterinary visit. It contains only the pet's name, species, breed, age and weight.",
+      "emptyTitle": "The report has not been generated yet",
+      "emptyBody": "Choose a period and generate a Markdown report for the veterinarian.",
+      "loadError": "Could not generate the report"
+    },
+    "units": {
+      "kcal": "kcal",
+      "gram": "g",
+      "ml": "ml",
+      "kg": "kg",
+      "perDay": "per day"
+    },
+    "profile": {
+      "species": "Species",
+      "breed": "Breed",
+      "age": "Age",
+      "ageValue": "{{years}} y.",
+      "weight": "Current weight",
+      "bcs": "BCS",
+      "targetWeight": "Target weight",
+      "currentFood": "Current food",
+      "currentFoodNone": "Not selected",
+      "notSet": "—"
+    },
+    "goals": {
+      "maintain": "Maintain",
+      "lose": "Lose",
+      "gain": "Gain"
+    },
+    "activityLevels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "working": "Working"
+    },
+    "dietTypes": {
+      "commercial": "Commercial",
+      "mixed": "Mixed",
+      "home_cooked": "Home-cooked",
+      "raw": "Raw",
+      "unknown": "Unknown"
+    },
+    "conditions": {
+      "title": "Health conditions",
+      "ckd": "CKD",
+      "diabetes": "Diabetes",
+      "obesity": "Obesity",
+      "pancreatitis": "Pancreatitis",
+      "food_allergy": "Food allergy",
+      "gi": "GI",
+      "urolithiasis": "Urolithiasis",
+      "heart": "Heart",
+      "liver": "Liver",
+      "hypothyroidism": "Hypothyroidism",
+      "epilepsy": "Epilepsy",
+      "pregnancy": "Pregnancy",
+      "lactation": "Lactation",
+      "growth": "Growth"
+    },
+    "bcs": {
+      "title": "Body condition score (BCS)",
+      "value": "BCS {{bcs}} of 9",
+      "hint": "1–3 — underweight, 4–5 — ideal, 6–7 — overweight, 8–9 — obese.",
+      "catHint": "For cats, also assess muscle condition (MCS).",
+      "selected": "Selected: {{bcs}} of 9.",
+      "zones": {
+        "underweight": "Underweight",
+        "ideal": "Ideal",
+        "overweight": "Overweight",
+        "obese": "Obese"
+      }
+    },
+    "noPatient": {
+      "title": "Choose a pet first",
+      "body": "Create a pet card — the nutrition profile and plan are linked to it.",
+      "cta": "Create a card"
+    },
+    "offline": {
+      "title": "No connection",
+      "body": "Showing the last loaded data. Saving and activation are unavailable."
+    },
+    "overview": {
+      "profileTitle": "Pet profile",
+      "editProfile": "Edit",
+      "noProfile": "The nutrition profile is not filled in yet — add weight, BCS and a goal.",
+      "fillProfile": "Fill in the profile",
+      "currentPlan": "Current plan",
+      "created": "Created {{date}}",
+      "noPlanTitle": "No plan yet",
+      "noPlanBody": "Build an estimated plan from weight, BCS and the selected food. It is not a veterinary prescription.",
+      "createPlan": "Create a plan",
+      "warningsTitle": "Warnings",
+      "warningHint": "Review the plan with a veterinarian, especially with a medical condition.",
+      "activated": "Plan is active",
+      "activating": "Activating…",
+      "askChat": "Ask in chat"
+    },
+    "wizard": {
+      "title": "Plan wizard",
+      "stepOf": "Step {{current}} of {{total}}",
+      "steps": {
+        "profile": "Profile",
+        "health": "Health",
+        "result": "Result"
+      },
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "done": "Done",
+      "draftAuto": "Draft is saved automatically",
+      "previewing": "Calculating the requirement…",
+      "previewError": "Could not calculate the requirement: {{error}}",
+      "createError": "Could not build the plan: {{error}}",
+      "createErrorTitle": "Could not build the plan",
+      "save": "Save",
+      "savedHint": "The plan is already saved on the server.",
+      "askChatPrompt": "Tell me about my pet's feeding plan and what to watch out for."
+    },
+    "stepProfile": {
+      "title": "Profile",
+      "subtitle": "Weight, body condition and goal help estimate the requirement.",
+      "weight": "Current weight, kg",
+      "neutered": "Neutered",
+      "activity": "Activity",
+      "goal": "Goal",
+      "targetWeight": "Target weight, kg",
+      "targetHint": "Target weight is required for loss or gain.",
+      "currentFood": "Current food",
+      "noFood": "Not selected",
+      "dietType": "Diet type",
+      "errors": {
+        "weight": "Weight must be between 0.1 and 200 kg.",
+        "bcs": "Choose a BCS from 1 to 9.",
+        "target": "Enter a target weight.",
+        "targetLose": "The target weight for loss must be lower than the current weight.",
+        "targetGain": "The target weight for gain must be higher than the current weight."
+      }
+    },
+    "stepHealth": {
+      "title": "Health",
+      "subtitle": "Mark known conditions — they affect the safety flags.",
+      "allergies": "Allergies",
+      "allergiesHint": "For example: chicken, beef",
+      "notes": "Notes and medications",
+      "notesHint": "Medications, feeding specifics",
+      "ack": "I understand that with these conditions the plan is only a guide and a veterinarian is required",
+      "ackRequired": "Confirm that you understand the need for veterinary review.",
+      "selectedCount": "Selected conditions: {{count}}"
+    },
+    "stepResult": {
+      "title": "Result",
+      "subtitle": "Check the calorie range, portion and flags before activation.",
+      "previewTitle": "Estimated requirement",
+      "chooseFood": "Food for the plan",
+      "chooseFoodHint": "Choose a food with known calories. Without kcal the plan cannot be calculated.",
+      "chooseFoodPlaceholder": "— choose a food —",
+      "noFoods": "No food is available for this species. Add a food in the Foods section.",
+      "noCalories": "calories not specified",
+      "noCaloriesHint": "The food has no kcal/kg. The server will try to estimate it from the guaranteed analysis; if it cannot, choose another food.",
+      "foodCalories": "{{kcal}} kcal/kg",
+      "missingCalories": "Could not determine the food's calories. Enter kcal/kg in the food card or choose another food.",
+      "missingCaloriesTitle": "Food calories are missing",
+      "chooseFoodFirst": "Choose a food for the plan.",
+      "create": "Create a plan",
+      "creating": "Building the plan…",
+      "activated": "The plan is activated.",
+      "activatedTitle": "Done",
+      "activationErrorTitle": "Could not activate the plan",
+      "reviewRequired": "The plan has been sent for clinical review. Activation becomes available after veterinary approval."
+    },
+    "errors": {
+      "badRequest": "The request was rejected. Check the entered data.",
+      "unauthorized": "Sign-in required. Please sign in again.",
+      "forbidden": "You do not have permission for this action.",
+      "notFound": "The record was not found or is unavailable.",
+      "conflict": "A version or state conflict occurred. Refresh and try again.",
+      "validationError": "Check the entered data.",
+      "rateLimited": "Too many requests. Try again later.",
+      "serverError": "The server could not complete the request. Try again later.",
+      "serviceUnavailable": "The service is temporarily unavailable. Try again later.",
+      "network": "No connection to the server. Check your network.",
+      "generic": "The request could not be completed.",
+      "selfReviewForbidden": "You cannot review your own plan.",
+      "patientWeightRequired": "The pet's current weight is required for the calculation.",
+      "missingCalories": "Food calories are missing."
+    },
+    "warnings": {
+      "vet_review_required": "The plan must be discussed with a veterinarian.",
+      "high_risk_condition": "A high-risk condition is present — veterinary review is required.",
+      "cat_weight_loss_risk": "Weight loss in cats requires caution and veterinary supervision.",
+      "not_complete_food": "The food is not complete and cannot be the only source of nutrition.",
+      "completeness_unknown": "The food's completeness has not been confirmed.",
+      "life_stage_mismatch": "The food does not match the pet's life stage.",
+      "missing_calories": "Food calories are missing — enter kcal/kg.",
+      "species_mismatch": "The food is intended for a different species.",
+      "patient_weight_required": "The pet's current weight is required for the calculation.",
+      "review_required": "The plan must pass clinical review before activation.",
+      "nutrient_data_incomplete": "Nutrient data is insufficient for activation.",
+      "taurine_gap": "Taurine is insufficient — critical for cats.",
+      "arachidonic_gap": "Arachidonic acid is insufficient.",
+      "ca_p_imbalance": "The calcium-to-phosphorus ratio is imbalanced.",
+      "calcium_gap": "Calcium is insufficient.",
+      "protein_gap": "Protein is insufficient.",
+      "fat_gap": "Fat is insufficient.",
+      "raw_diet_risk": "A raw diet carries a bacterial risk and requires review.",
+      "cooking_loss_applied": "Nutrient losses during cooking have been applied."
+    }
   },
   "errors": {
     "unauthorized": "Sign-in required. Please sign in again.",

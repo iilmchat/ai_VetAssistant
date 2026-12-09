@@ -87,6 +87,11 @@ from app.metrics import (
     record_user_usage,
     set_rag_index_ready,
 )
+from app.nutrition.api import router as nutrition_router
+from app.nutrition.catalog_api import router as catalog_router
+from app.nutrition.guard import GuardResult, apply_guard
+from app.nutrition.prompts import with_nutrition_instruction
+from app.nutrition.tools import NUTRITION_TOOL_NAMES, NUTRITION_TOOLS
 from app.rate_limit import limiter
 from app.router import (
     BackendRouter,
@@ -118,6 +123,31 @@ DEFAULT_TEMPERATURE = 0.2
 DEFAULT_TOP_P = 0.95
 DEFAULT_MAX_TOKENS = 1024
 MAX_AGENT_STEPS = 3
+
+#: T-206: маркеры питания, при которых инструменты домена подключаются в чат
+#: даже без выбранной карточки питомца.
+_NUTRITION_QUERY_MARKERS: tuple[str, ...] = (
+    "рацион",
+    "питани",
+    "корм",
+    "кормлен",
+    "калори",
+    "похуд",
+    "порци",
+    "таурин",
+    "барф",
+    "натурал",
+    "вес",
+)
+
+#: T-206: nutrition-инструменты, в схему которых входит ``patient_id``.
+#: ``check_food_safety`` и ``analyze_food_label`` не привязаны к питомцу,
+#: поэтому им нельзя добавлять лишний аргумент.
+_PATIENT_SCOPED_NUTRITION_TOOL_NAMES: frozenset[str] = frozenset(
+    str(tool["function"]["name"])
+    for tool in NUTRITION_TOOLS
+    if "patient_id" in tool["function"]["parameters"].get("properties", {})
+)
 
 #: Теги reasoning-блока Qwen3.
 _THINK_OPEN = "<think>"
@@ -502,7 +532,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         await database.dispose()
 
 
-app = FastAPI(title="VetAssistant API", version="1.14.2", lifespan=lifespan)
+app = FastAPI(title="VetAssistant API", version="1.15.0", lifespan=lifespan)
 
 # Limiter общий с роутерами (app.rate_limit), чтобы лимиты и их счётчики жили
 # в одном месте; app.state.limiter нужен slowapi для заголовков и обработчика.
@@ -527,6 +557,8 @@ app.add_middleware(
 Instrumentator().instrument(app).expose(app)
 app.include_router(admin_router)
 app.include_router(telegram_router)
+app.include_router(nutrition_router)
+app.include_router(catalog_router)
 
 
 def _auth_response(user: User, settings: AppSettings) -> AuthResponse:
@@ -1016,39 +1048,62 @@ def _tool_names(request: ChatCompletionRequest) -> set[str]:
     return {tool.function.name for tool in request.tools or []}
 
 
+def _mentions_nutrition(query: str) -> bool:
+    """Есть ли в запросе маркеры темы питания (T-206)."""
+    if not query:
+        return False
+    folded = query.casefold()
+    return any(marker in folded for marker in _NUTRITION_QUERY_MARKERS)
+
+
 def _effective_tools(
     request: ChatCompletionRequest,
     *,
     query: str = "",
 ) -> list[ToolDefinition]:
-    """Инструменты запроса плюс create_patient для agentic-сценария (T-163/T-169).
+    """Инструменты запроса плюс create_patient и домен питания (T-163/T-206).
 
     Если карточка ещё не выбрана, пользователь упомянул питомца и клиент
-    не прислал инструмент, сервер добавляет его сам — проактивное
+    не прислал инструмент, сервер добавляет ``create_patient`` сам — проактивное
     создание работает без тумблера «Инструменты». Отключается флагом
     ``use_patient_tools=false``.
 
     Прямая просьба создать карточку (T-169) важнее контекста: инструмент
     добавляется даже при выбранной карточке и при выключенной
     автоинъекции, потому что пользователь явно просит создать новую.
+
+    T-206: инструменты питания добавляются при выбранной карточке или при
+    явных маркерах питания в запросе. Уже присланные клиентом инструменты
+    не дублируются.
     """
     tools = list(request.tools or [])
     explicit_creation = _requests_patient_creation(query)
-    if not explicit_creation:
-        if not request.use_patient_tools:
-            return tools
-        if request.patient_id is not None:
-            return tools
+
+    add_patient_tool = explicit_creation
+    if not explicit_creation and request.use_patient_tools and request.patient_id is None:
         # T-173: запись на приём без выбранной карточки требует create_patient,
         # иначе book_appointment не сможет привязать запись к питомцу.
         booking_without_card = any(
             tool.function.name == "book_appointment" for tool in tools
         )
-        if not _mentions_pet(query) and not booking_without_card:
-            return tools
-    if all(tool.function.name != "create_patient" for tool in tools):
+        add_patient_tool = _mentions_pet(query) or booking_without_card
+
+    if add_patient_tool and all(
+        tool.function.name != "create_patient" for tool in tools
+    ):
         tools.append(ToolDefinition.model_validate(CREATE_PATIENT_TOOL))
+
+    if request.patient_id is not None or _mentions_nutrition(query):
+        existing = {tool.function.name for tool in tools}
+        for tool in NUTRITION_TOOLS:
+            name = str(tool["function"]["name"])
+            if name in existing:
+                continue
+            tools.append(ToolDefinition.model_validate(tool))
+            existing.add(name)
+
     return tools
+
 
 
 def _generation_kwargs(request: ChatCompletionRequest) -> dict[str, Any]:
@@ -1154,6 +1209,39 @@ async def _generate_once(
     )
 
 
+def _inject_patient_id(
+    arguments: str | dict[str, Any] | None,
+    patient_id: int,
+) -> str | dict[str, Any] | None:
+    """Добавить ``patient_id`` в аргументы nutrition-инструмента (T-206).
+
+    Модель может не знать выбранную карточку. Аргументы приходят JSON-строкой
+    (OpenAI-формат), поэтому строку нужно распарсить и сериализовать обратно.
+    При ошибке JSON аргументы остаются как есть: инструмент сам вернёт
+    ``invalid_arguments``. Уже переданный моделью ``patient_id`` не
+    перезаписывается — сервер только проверяет владельца.
+    """
+    if isinstance(arguments, str):
+        stripped = arguments.strip()
+        if not stripped:
+            return json.dumps({"patient_id": patient_id})
+        try:
+            parsed: Any = json.loads(stripped)
+        except json.JSONDecodeError:
+            return arguments
+        if not isinstance(parsed, dict) or "patient_id" in parsed:
+            return arguments
+        parsed["patient_id"] = patient_id
+        return json.dumps(parsed, ensure_ascii=False)
+    if isinstance(arguments, dict):
+        if "patient_id" in arguments:
+            return arguments
+        return {**arguments, "patient_id": patient_id}
+    if arguments is None:
+        return {"patient_id": patient_id}
+    return arguments
+
+
 async def _execute_tool_calls(
     tool_calls: Sequence[ToolCall],
     *,
@@ -1161,21 +1249,33 @@ async def _execute_tool_calls(
     user_id: int,
     telegram_id: int | None = None,
     background: BackgroundTasks | None = None,
-) -> list[dict[str, Any]]:
+    patient_id: int | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Выполнить вызовы и сформировать сообщения с ролью ``tool``.
 
     Для привязанного пользователя успешная запись/напоминание ставит в
     фоновые задачи уведомление в Telegram (T-134.4). Ошибка Telegram не
     влияет на ответ API.
+
+    T-206: nutrition-инструментам, привязанным к питомцу, подставляется
+    выбранный ``patient_id``; возвращаются и сообщения, и сырые результаты
+    для numeric guard.
     """
     messages: list[dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     async with database.session() as session:
         for tool_call in tool_calls:
             name = tool_call.function.name
+            arguments: str | dict[str, Any] | None = tool_call.function.arguments
+            if (
+                patient_id is not None
+                and name in _PATIENT_SCOPED_NUTRITION_TOOL_NAMES
+            ):
+                arguments = _inject_patient_id(arguments, patient_id)
             try:
                 result = await execute_tool(
                     name,
-                    tool_call.function.arguments,
+                    arguments,
                     session=session,
                     user_id=user_id,
                 )
@@ -1188,6 +1288,8 @@ async def _execute_tool_calls(
                     "status": "error",
                     "message": f"Ошибка выполнения инструмента {name}: {exc}",
                 }
+
+            results.append(result)
 
             if (
                 telegram_id is not None
@@ -1209,7 +1311,8 @@ async def _execute_tool_calls(
                     "content": json.dumps(result, ensure_ascii=False),
                 }
             )
-    return messages
+    return messages, results
+
 
 
 async def _complete(
@@ -1226,6 +1329,8 @@ async def _complete(
     """Сгенерировать ответ, выполняя tool_calls в agentic loop."""
     working = [dict(message) for message in messages]
     executed: list[ToolCall] = []
+    tool_results: list[dict[str, Any]] = []
+    nutrition_used = False
     patient_created = False
     response = await _generate_once(
         backend,
@@ -1242,6 +1347,8 @@ async def _complete(
             break
 
         executed.extend(tool_calls)
+        if any(tool_call.function.name in NUTRITION_TOOL_NAMES for tool_call in tool_calls):
+            nutrition_used = True
         logger.info("Agent: выполняю инструментов: {}", len(tool_calls))
         working.append(
             {
@@ -1250,14 +1357,16 @@ async def _complete(
                 "tool_calls": [tool_call.model_dump() for tool_call in tool_calls],
             }
         )
-        tool_messages = await _execute_tool_calls(
+        tool_messages, step_results = await _execute_tool_calls(
             tool_calls,
             database=database,
             user_id=user_id,
             telegram_id=telegram_id,
             background=background,
+            patient_id=request.patient_id,
         )
         working.extend(tool_messages)
+        tool_results.extend(step_results)
         if _executed_tool_created_patient(tool_messages):
             patient_created = True
         response = await _generate_once(
@@ -1278,8 +1387,21 @@ async def _complete(
         logger.warning(
             "Agent: модель заявила о создании карточки без успешного create_patient"
         )
-        response.choices[0].message.content = _CARD_CREATION_FAILED_MESSAGE
+        content = _CARD_CREATION_FAILED_MESSAGE
+        response.choices[0].message.content = content
+
+    # T-206: числа в ответе должны опираться на результаты инструментов.
+    # Текст не логируем — только количество нарушений.
+    if nutrition_used and content:
+        guarded: GuardResult = apply_guard(content, tool_results)
+        if guarded.violations:
+            logger.warning(
+                "Guard: {} неподтверждённых чисел в ответе о питании",
+                len(guarded.violations),
+            )
+        response.choices[0].message.content = guarded.text
     return response
+
 
 
 def _partial_tag_suffix(text: str, tag: str) -> int:
@@ -1862,6 +1984,11 @@ async def chat_completions(
 
     if effective_request.tools:
         messages = with_tools_instruction(messages, effective_request.tools)
+        if any(
+            tool.function.name in NUTRITION_TOOL_NAMES
+            for tool in effective_request.tools
+        ):
+            messages = with_nutrition_instruction(messages)
 
     # Инструкция добавляется последней, чтобы модель прочитала её после RAG.
     if triage["is_emergency"]:

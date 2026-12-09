@@ -191,6 +191,52 @@ class AppSettings(BaseSettings):
             "T-144: сколько ждать первый токен GPU-стрима до fallback на CPU"
         ),
     )
+    nutrition_upload_dir: Path = Field(
+        default=PROJECT_ROOT / "data" / "uploads" / "nutrition",
+        description=(
+            "T-199: приватная папка фото этикеток вне web-root; "
+            "публичных URL из неё не отдаём"
+        ),
+    )
+    nutrition_image_retention_days: int = Field(
+        default=30,
+        ge=1,
+        le=365,
+        description=(
+            "T-199: срок хранения фото этикеток в днях "
+            "(retention по умолчанию 30)"
+        ),
+    )
+    nutrition_max_image_bytes: int = Field(
+        default=8 * 1024 * 1024,
+        ge=1024,
+        le=32 * 1024 * 1024,
+        description="T-199: максимальный размер загружаемого фото этикетки, байт",
+    )
+    nutrition_ocr_provider: Literal["tesseract", "none"] = Field(
+        default="tesseract",
+        description=(
+            "T-200: OCR-провайдер этикеток; tesseract — локальный OCR, "
+            "none — распознавание отключено (API вернёт 503)"
+        ),
+    )
+    nutrition_tesseract_lang: str = Field(
+        default="rus+eng",
+        min_length=3,
+        description="T-200: языки Tesseract через '+', например rus+eng",
+    )
+    nutrition_ocr_timeout_s: float = Field(
+        default=20.0,
+        ge=1.0,
+        le=120.0,
+        description="T-200: таймаут распознавания Tesseract, секунды",
+    )
+    nutrition_ocr_max_chars: int = Field(
+        default=20000,
+        ge=1000,
+        le=100000,
+        description="T-200: максимальная длина распознанного текста, символов",
+    )
 
 
 @lru_cache(maxsize=1)

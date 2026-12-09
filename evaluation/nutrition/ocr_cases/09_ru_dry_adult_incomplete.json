@@ -1,0 +1,21 @@
+{
+  "difficulty": "clean",
+  "description": "RU, сухой полнорационный корм с неполным гарантированным анализом",
+  "species": "dog",
+  "life_stage": "adult",
+  "form": "dry",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 26.0,
+    "fat": 12.0,
+    "fiber": null,
+    "ash": null,
+    "moisture": 10.0,
+    "calcium": null,
+    "phosphorus": null
+  },
+  "kcal_me_per_kg": 3500.0,
+  "warnings_contains": [
+    "incomplete_analysis"
+  ]
+}

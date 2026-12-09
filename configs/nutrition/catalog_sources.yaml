@@ -1,0 +1,24 @@
+# Реестр источников каталога кормов (T-215).
+#
+# Каждый источник хранится в таблице catalog_sources: имя, URL, лицензия,
+# ссылка на текст лицензии, attribution и заметки. Импортёр
+# scripts/import_pet_food_facts.py обновляет запись open_pet_food_facts.
+#
+# ODbL 1.0 требует атрибуции и share-alike: адаптированная база, публично
+# используемая, должна распространяться под ODbL; в UI нужна ссылка на
+# лицензию. USDA FDC — public domain (CC0 1.0); импорт ингредиентов — T-216.
+
+sources:
+  - name: open_pet_food_facts
+    url: https://world.openpetfoodfacts.org/data
+    license: ODbL-1.0
+    license_url: https://opendatacommons.org/licenses/odbl/1.0/
+    attribution_text: "Contains data from Open Pet Food Facts, available under the Open Database License (ODbL)."
+    notes: "Community-maintained; verify label before medical/nutrition decisions."
+
+  - name: usda_fooddata_central
+    url: https://fdc.nal.usda.gov/
+    license: CC0-1.0
+    license_url: https://creativecommons.org/publicdomain/zero/1.0/
+    attribution_text: "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central."
+    notes: "Public domain. Ingredient import is T-216 and is not implemented by the OPFF importer."

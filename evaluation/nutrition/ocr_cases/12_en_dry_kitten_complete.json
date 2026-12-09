@@ -1,0 +1,19 @@
+{
+  "difficulty": "clean",
+  "description": "EN, сухой корм для котят, ккал/100 г",
+  "species": "cat",
+  "life_stage": "kitten",
+  "form": "dry",
+  "is_complete": true,
+  "guaranteed_analysis": {
+    "protein": 36.0,
+    "fat": 18.0,
+    "fiber": 3.0,
+    "ash": 8.0,
+    "moisture": 8.0,
+    "calcium": 1.2,
+    "phosphorus": 1.0
+  },
+  "kcal_me_per_kg": 4200.0,
+  "warnings_contains": []
+}

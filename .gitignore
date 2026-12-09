@@ -51,6 +51,10 @@ eval_report_*.json
 data/*_report.json
 data/chroma_db/
 
+# --- Приватные пользовательские файлы (фото этикеток, T-199) ---
+data/uploads/
+data/private/
+
 # --- Кэши инструментов ---
 .pytest_cache/
 pytest-of-*/

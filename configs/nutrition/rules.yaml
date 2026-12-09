@@ -1,0 +1,71 @@
+# Версионируемые клинические правила модуля питания (T-214).
+#
+# Единый источник версии и числовых порогов для детерминированного ядра.
+# Сами списки опасных продуктов и состояний здесь НЕ дублируются: они живут
+# в toxic_foods.yaml и conditions.yaml, а здесь фиксируются только имена
+# файлов и их версии, чтобы клинический sign-off проверял согласованный
+# набор данных.
+#
+# Изменение любого порога или списков требует:
+#   1) новой записи в changelog (см. configs/nutrition/CHANGELOG.md);
+#   2) прохождения scripts/validate_nutrition_rules.py;
+#   3) клинического sign-off по docs/development/reports/CLINICAL_SIGNOFF_*.md.
+
+version: "2026.12.1"
+released_at: "2026-12-09"
+author: "VetAssistant clinical team"
+status: "draft"   # draft | reviewed | signed_off
+reviewed_by: null
+signed_off_at: null
+
+changelog:
+  - version: "2026.12.1"
+    date: "2026-12-09"
+    changes: ["initial nutrition safety rules"]
+
+# Файлы с правилами безопасности остаются единственным источником списков.
+toxic_foods_file: "toxic_foods.yaml"
+toxic_foods_version: "2026.12.1"
+conditions_file: "conditions.yaml"
+conditions_version: "2026.12.1"
+
+sources:
+  - id: wsava
+    title: "WSAVA Global Nutrition Guidelines"
+    url: "https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+    year: 2021
+  - id: aaha
+    title: "AAHA Nutritional Assessment Guidelines for Dogs and Cats"
+    url: "https://www.aaha.org/"
+    year: 2014
+  - id: fediaf
+    title: "FEDIAF Nutritional Guidelines for Complete and Complementary Pet Food"
+    url: "https://fediaf.org/"
+    year: 2024
+  - id: aafco
+    title: "AAFCO Dog and Cat Food Nutrient Profiles"
+    url: "https://www.aafco.org/"
+    year: 2024
+
+# Числовые пороги детерминированного ядра (Design v2 §7.2).
+rules:
+  bcs:
+    obesity_min: 8
+    overweight_min: 6
+  weight_loss:
+    # Темп снижения массы, % массы тела в неделю.
+    dog_weekly_min_percent: 1.0
+    dog_weekly_max_percent: 2.0
+    cat_weekly_min_percent: 0.5
+    cat_weekly_max_percent: 1.0
+  growth:
+    puppy_months: 12
+    kitten_months: 12
+  cats:
+    # Минимальные уровни на сухое вещество, % (таурин, арахидоновая кислота).
+    taurine_dm_min_percent: 0.1
+    arachidonic_dm_min_percent: 0.02
+  ca_p:
+    min: 1.0
+    max: 2.0
+  emergency_severities: ["critical"]

@@ -31,6 +31,20 @@
                 <data android:scheme="vetassistant" android:host="open" />
             </intent-filter>
 
+            <!-- T-220: vetassistant://nutrition и vetassistant://nutrition/{patientId}.
+                 Отдельный фильтр, чтобы не расширять существующие patient/open. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vetassistant" android:host="nutrition" />
+            </intent-filter>
+
+            <!-- T-220: статический ярлык «Составить рацион». -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
         </activity>
 
         <provider
@@ -47,4 +61,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- T-210: съёмка этикетки корма нативной камерой. Разрешение
+         запрашивается только по нажатию «Снять фото», без фонового доступа. -->
+    <uses-permission android:name="android.permission.CAMERA" />
 </manifest>

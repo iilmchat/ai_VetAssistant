@@ -1,0 +1,21 @@
+{
+  "difficulty": "clean",
+  "description": "RU, лакомство для собак, неполный анализ",
+  "species": "dog",
+  "life_stage": "all",
+  "form": "treat",
+  "is_complete": false,
+  "guaranteed_analysis": {
+    "protein": 25.0,
+    "fat": 12.0,
+    "fiber": null,
+    "ash": null,
+    "moisture": 18.0,
+    "calcium": null,
+    "phosphorus": null
+  },
+  "kcal_me_per_kg": 3200.0,
+  "warnings_contains": [
+    "incomplete_analysis"
+  ]
+}
