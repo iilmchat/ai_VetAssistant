@@ -131,9 +131,10 @@ async def _seed_plan(
 
 def test_load_rules_returns_valid_snapshot() -> None:
     assert BASE_RULES.version == "2026.12.1"
-    assert BASE_RULES.status == "draft"
+    assert BASE_RULES.status == "signed_off"
     assert BASE_RULES.released_at == date(2026, 12, 9)
-    assert BASE_RULES.reviewed_by is None
+    assert BASE_RULES.reviewed_by is not None
+    assert BASE_RULES.signed_off_at == date(2026, 12, 14)
     assert BASE_RULES.thresholds["ca_p"] == {"min": 1.0, "max": 2.0}
     assert BASE_RULES.toxic_foods_version == "2026.12.1"
     assert BASE_RULES.conditions_version == "2026.12.1"
@@ -176,6 +177,7 @@ def test_validate_rules_rejects_signed_off_without_date(
         rules,
         status="signed_off",
         reviewed_by="Иванова А. А., ветеринар-нутрициолог",
+        signed_off_at=None,
     )
     errors = validate_rules(broken)
     assert any("signed_off_at" in error for error in errors)
@@ -428,7 +430,7 @@ def test_changelog_documents_current_version() -> None:
     )
     assert BASE_RULES.version in changelog
     assert "2026-12-09" in changelog
-    assert "draft" in changelog
+    assert "signed_off" in changelog
     assert "Подписал" in changelog
 
 
@@ -448,7 +450,8 @@ def test_signoff_template_has_required_fields() -> None:
         "signed_off_at",
         "Подпись",
         BASE_RULES.version,
-        "заполнить",
+        "signed_off",
+        "2026-12-14",
     ):
         assert expected in template
 

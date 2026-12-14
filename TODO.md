@@ -1672,8 +1672,9 @@ T-166 (retention 180 дней), T-167 (грязное дерево на серв
 
 ## Питание животных — Nutrition module (2026-12-09)
 
-**Статус:** ✅ модуль реализован; v1.15.0 — draft: документация и release-prep
-готовы, тег и клинический sign-off — после проверки.
+**Статус:** ✅ модуль реализован; v1.15.0 — тег создан, клинический sign-off
+получен 2026-12-14 (`rules.yaml` — `signed_off`); ODbL legal review и
+проверка на устройстве — оставшиеся внешние gates.
 **Дизайн:** [Design_v2_Nutrition.md](docs/development/Design_v2_Nutrition.md).
 **План задач и волны субагентов:**
 [NUTRITION_ROADMAP.md](docs/development/NUTRITION_ROADMAP.md).
@@ -1784,7 +1785,8 @@ v1.19.0 Recipe Builder.
 - [x] **T-212. Метрики, документация и релизы v1.15–v1.19.**
       Статус: backend-метрики и retention готовы (T-212a), документация
       v1.15.0 подготовлена (T-212b), тег `v1.15.0` создан; клинический
-      sign-off и юридическая проверка ODbL остаются внешними gates.
+      sign-off получен 2026-12-14, юридическая проверка ODbL и QA на
+      устройстве остаются внешними gates.
       Релизы v1.16–v1.19 планируются следующими.
 - [x] **T-212a. Prometheus-метрики и retention фото.**
       Статус: `app/nutrition/metrics.py`, 9 метрик `vet_nutrition_*`,
@@ -1793,8 +1795,9 @@ v1.19.0 Recipe Builder.
       отчёт `docs/development/reports/NUTRITION_METRICS.md`.
 - [x] **T-212b. Финальная документация и release-prep v1.15.0.**
       Статус: README, CHANGELOG, DEPLOYMENT, SECURITY, user guide и
-      `RELEASE_v1.15.0.md` готовы; тег `v1.15.0` создан. Осталось:
-      клинический sign-off, ODbL legal review, проверка на устройстве.
+      `RELEASE_v1.15.0.md` готовы; тег `v1.15.0` создан, клинический
+      sign-off получен 2026-12-14. Осталось: ODbL legal review, проверка на
+      устройстве.
 - [x] **T-213. Клиническое ревью.** Роль `nutrition_reviewer`, очередь,
       approve/reject, SLA 48 ч, иммутабельный аудит, активация плана только
       после approve.
@@ -1808,8 +1811,9 @@ v1.19.0 Recipe Builder.
 - [x] **T-214. Клинические правила и sign-off.** Версия `rules_version`,
       CHANGELOG, валидатор, `needs_review` при смене правил, подпись
       нутрициолога.
-      Статус: 22 теста; правила `2026.12.1` (draft), `rules_version` у планов,
-      скрипт пометки `rules_version_changed`, шаблон sign-off.
+      Статус: 22 теста; правила `2026.12.1` (`signed_off` 2026-12-14),
+      `rules_version` у планов, скрипт пометки `rules_version_changed`,
+      подписанный sign-off.
 - [x] **T-215. Импорт каталога Open Pet Food Facts.** ODbL, provenance,
       дедуп по штрихкоду, API v3, атрибуция, экспорт адаптированной БД.
       Статус: 23 теста; защита `manual`/`label_photo`/`curated` от

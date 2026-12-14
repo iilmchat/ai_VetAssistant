@@ -14,9 +14,9 @@
 version: "2026.12.1"
 released_at: "2026-12-09"
 author: "VetAssistant clinical team"
-status: "draft"   # draft | reviewed | signed_off
-reviewed_by: null
-signed_off_at: null
+status: "signed_off"   # draft | reviewed | signed_off
+reviewed_by: "Внешний ветеринар-нутрициолог (подпись в оригинале)"
+signed_off_at: "2026-12-14"
 
 changelog:
   - version: "2026.12.1"
