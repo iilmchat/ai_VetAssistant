@@ -1,13 +1,13 @@
 # VetAssistant: Русскоязычный ветеринарный ИИ-ассистент
 
 [![CI](https://github.com/iilmchat/ai_VetAssistant/actions/workflows/ci.yml/badge.svg)](https://github.com/iilmchat/ai_VetAssistant/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/badge/latest_release-v1.15.0-blue)](https://github.com/iilmchat/ai_VetAssistant/releases/latest)
-[![Status](https://img.shields.io/badge/status-Release%20Candidate-orange)](docs/development/reports/RELEASE_v1.15.0.md)
+[![Latest release](https://img.shields.io/badge/latest_release-v1.17.0-blue)](https://github.com/iilmchat/ai_VetAssistant/releases/latest)
+[![Status](https://img.shields.io/badge/status-Release%20Candidate-orange)](docs/development/reports/RELEASE_v1.17.0.md)
 
 > Легковесный ассистент на базе Qwen3-8B (GGUF): CPU-инференс с опциональным GPU-бэкендом через LM Studio. Специализируется на многотурном диалоге с владельцами животных, соблюдает медицинские рамки безопасности, вызывает инструменты, сохраняет записи в базе данных и опирается на MSD Vet Manual.
 
-**Статус:** 🧪 **Release Candidate - v1.15.0** (2026-12-10)
-**Релиз v1.15.0:** модуль питания — профиль и планы кормления, анализ
+**Статус:** 🧪 **Release Candidate - v1.17.0** (2026-12-14)
+**Релиз v1.17.0:** модуль питания — профиль и планы кормления, анализ
 фото этикетки, каталог Open Pet Food Facts, ИИ-инструменты с numeric guard,
 домашние рационы с клиническим ревью, дневник/вес и отчёт врачу, Android-камера.
 Клинический sign-off получен 2026-12-14 (`rules.yaml` — `signed_off`); ODbL
@@ -119,7 +119,7 @@ hit из ChromaDB.
 - **Документация:** [DEPLOYMENT.md](DEPLOYMENT.md) — проверка `/metrics`,
   список метрик и scrape-конфиг Prometheus.
 
-## 🍽 Питание (v1.15.0)
+## 🍽 Питание (v1.17.0)
 
 **Статус:** release candidate. Модуль реализован в `main`; клинический
 sign-off получен 2026-12-14 (`rules.yaml` — `signed_off`). Юридическая
@@ -283,7 +283,7 @@ python scripts/apply_nutrition_rules.py --dry-run
   [Metrics/retention](docs/development/reports/NUTRITION_METRICS.md),
   [Catalog](docs/development/reports/CATALOG_IMPORT.md),
   [Ingredients](docs/development/reports/INGREDIENTS_IMPORT.md),
-  [Release v1.15.0 (draft)](docs/development/reports/RELEASE_v1.15.0.md).
+  [Release v1.17.0 (release candidate)](docs/development/reports/RELEASE_v1.17.0.md).
 - [Android Nutrition](docs/development/ANDROID_NUTRITION.md) — камера, deep
   link, RuStore.
 
@@ -803,7 +803,7 @@ Telegram-бот.
 | [**Nutrition Roadmap**](docs/development/NUTRITION_ROADMAP.md) | Задачи T-192…T-221 и волны параллельной работы субагентов. |
 | [**Nutrition UX Spec**](docs/development/NUTRITION_UX_SPEC.md) | Экраны, состояния, конструктор рациона, каталог, Android-специфика. |
 | [**Руководство: Питание**](docs/user_guide/NUTRITION.md) | Пошагово для владельца: профиль, план, фото этикетки, каталог, дневник, вес, отчёт, домашний рацион. |
-| [**Release v1.15.0 (draft)**](docs/development/reports/RELEASE_v1.15.0.md) | Чек-лист релиза, метрики, известные ограничения и откат. |
+| [**Release v1.17.0 (release candidate)**](docs/development/reports/RELEASE_v1.17.0.md) | Чек-лист релиза, метрики, известные ограничения и откат. |
 | [**MODEL_CARD.md**](MODEL_CARD.md) | Карточка модели: назначение, данные, метрики, ограничения. |
 | [**EVAL_V1.md**](docs/development/reports/EVAL_V1.md) | Отчёт об обучении, генерации, LLM-Judge и Safety-проверке. |
 | [**EVAL_ROUTER.md**](docs/development/reports/EVAL_ROUTER.md) | Precision/Recall/F1 роутера на бенчмарке экстренных случаев и инъекций. |
