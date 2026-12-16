@@ -55,6 +55,11 @@ data/chroma_db/
 data/uploads/
 data/private/
 
+# --- Сырые дампы импорта питания (OPFF/USDA), не коммитим ---
+data/opff/
+data/fdc/
+data/nutrition_imports/
+
 # --- Кэши инструментов ---
 .pytest_cache/
 pytest-of-*/

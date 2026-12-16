@@ -283,6 +283,8 @@ python scripts/apply_nutrition_rules.py --dry-run
   [Metrics/retention](docs/development/reports/NUTRITION_METRICS.md),
   [Catalog](docs/development/reports/CATALOG_IMPORT.md),
   [Ingredients](docs/development/reports/INGREDIENTS_IMPORT.md),
+  [Install/Import TODO](docs/development/NUTRITION_DATA_TODO.md),
+  [Data/UI Sprints](docs/development/NUTRITION_DATA_UI_SPRINTS.md),
   [Release v1.17.0 (release candidate)](docs/development/reports/RELEASE_v1.17.0.md).
 - [Android Nutrition](docs/development/ANDROID_NUTRITION.md) — камера, deep
   link, RuStore.
@@ -804,6 +806,8 @@ Telegram-бот.
 | [**Nutrition UX Spec**](docs/development/NUTRITION_UX_SPEC.md) | Экраны, состояния, конструктор рациона, каталог, Android-специфика. |
 | [**Руководство: Питание**](docs/user_guide/NUTRITION.md) | Пошагово для владельца: профиль, план, фото этикетки, каталог, дневник, вес, отчёт, домашний рацион. |
 | [**Release v1.17.0 (release candidate)**](docs/development/reports/RELEASE_v1.17.0.md) | Чек-лист релиза, метрики, известные ограничения и откат. |
+| [**Nutrition Data TODO**](docs/development/NUTRITION_DATA_TODO.md) | Чек-лист загрузки и импорта данных питания: миграции, OPFF, USDA, RAG, OCR, retention. |
+| [**Nutrition Data/UI Sprints**](docs/development/NUTRITION_DATA_UI_SPRINTS.md) | Спринты и этапы по данным и интерфейсу после v1.17.0. |
 | [**MODEL_CARD.md**](MODEL_CARD.md) | Карточка модели: назначение, данные, метрики, ограничения. |
 | [**EVAL_V1.md**](docs/development/reports/EVAL_V1.md) | Отчёт об обучении, генерации, LLM-Judge и Safety-проверке. |
 | [**EVAL_ROUTER.md**](docs/development/reports/EVAL_ROUTER.md) | Precision/Recall/F1 роутера на бенчмарке экстренных случаев и инъекций. |

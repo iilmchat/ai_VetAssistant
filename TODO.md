@@ -1842,3 +1842,36 @@ v1.19.0 Recipe Builder.
       сканирование, бейдж «Проверено»/«Открытый каталог».
       Статус: 10 backend + 271 frontend тестов; ODbL-атрибуция, штрихкод,
       «Использовать в плане».
+
+## Данные и интерфейс питания — следующие спринты (2026-12-16)
+
+**Чек-лист импорта:** [NUTRITION_DATA_TODO.md](docs/development/NUTRITION_DATA_TODO.md).
+**Спринты и этапы:** [NUTRITION_DATA_UI_SPRINTS.md](docs/development/NUTRITION_DATA_UI_SPRINTS.md).
+
+**Статус:** v1.17.0 выпущен; реальные данные (OPFF, USDA, RAG) ещё не
+загружены в production, клинический sign-off получен. Ниже — верхнеуровневый
+трек; детальные задачи D-01…D-18 и U-01…U-18 — в документе спринтов.
+
+### Sprint 0 — подготовка и gates
+- [ ] Бэкап, staging, миграции 6 SQL на PostgreSQL, проверка отката.
+- [ ] Юридическое решение ODbL; Tesseract `rus+eng` + image-OCR бенчмарк.
+- [ ] Smoke UI на пустых данных; назначение ревьюера; Android smoke.
+
+### Sprint 1 — импорт данных и интеграция UI
+- [ ] OPFF: dry-run → пилот 500 → импорт; отчёты и проверка provenance.
+- [ ] USDA FDC: Foundation/SR Legacy + курируемые добавки и RU-переводы.
+- [ ] RAG: `ingest_nutrition.py` → `nutrition_guidelines`; перезапуск API.
+- [ ] UI: явная отправка ветфлагового плана на ревью, статус в обзоре,
+      активный рецепт, детали в очереди ревьюера, реальные каталог/ингредиенты.
+
+### Sprint 2 — качество, приватность, Android
+- [ ] Image-OCR F1; retention cron; Grafana-панели; регламент обновлений.
+- [ ] ODbL-экспорт/атрибуция (если требуется); аудит роли ревьюера.
+- [ ] `DELETE` для фото/дневника/веса + UI; EN-локализация adequacy.
+- [ ] Доступность/темы; Android QA-матрица (камера, offline, deep links);
+      RuStore data safety.
+
+### Sprint 3 — production и релиз
+- [ ] Production-миграции и импорт по окну; мониторинг; rollback drill.
+- [ ] E2E-сценарии (план/фото/рецепт/дневник/каталог); release notes,
+      зелёный CI, тег v1.17.1/v1.18.0, Deploy.
