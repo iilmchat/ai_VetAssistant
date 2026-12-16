@@ -616,6 +616,134 @@ class ReviewList(BaseModel):
     total: int
 
 
+class ReviewHistoryItemRead(BaseModel):
+    """Краткая запись истории ревью для контекста ревьюера."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: ReviewStatus
+    comment: str | None
+    reviewer_id: int | None
+    created_at: datetime
+    resolved_at: datetime | None
+
+
+class ReviewContextPatientRead(BaseModel):
+    """Карточка питомца в контексте ревью (без контактов владельца)."""
+
+    id: int
+    name: str
+    species: Literal["dog", "cat"]
+    breed: str | None
+    birth_date: date | None
+    weight: float | None
+    known_allergies: str | None
+    chronic_conditions: str | None
+
+
+class ReviewContextProfileRead(BaseModel):
+    """Профиль питания питомца в контексте ревью."""
+
+    neutered: bool
+    activity_level: ActivityLevel
+    bcs: int | None
+    mcs: int | None
+    target_weight_kg: float | None
+    diet_type: DietType
+    food_allergies: str | None
+    medical_conditions: list[str]
+    notes: str | None
+    current_food_id: int | None
+
+
+class ReviewContextPlanItemRead(BaseModel):
+    """Позиция плана с названием корма для контекста ревью."""
+
+    food_id: int
+    food_brand: str
+    food_name: str
+    role: PlanRole
+    grams_per_day: float
+    kcal_per_day: float
+    meals_per_day: int
+    schedule: list[str]
+    notes: str | None
+
+
+class ReviewContextPlanRead(BaseModel):
+    """План кормления в контексте ревью."""
+
+    id: int
+    patient_id: int
+    version: int
+    status: PlanStatus
+    rer_kcal: float
+    mer_kcal: float
+    mer_factor: float
+    kcal_target_min: float
+    kcal_target_max: float
+    water_ml_min: float
+    water_ml_max: float
+    bcs: int | None
+    target_weight_kg: float | None
+    vet_review_required: bool
+    safety_flags: list[str]
+    explanation: str
+    sources: list[str]
+    rules_version: str | None
+    created_at: datetime
+    valid_until: datetime | None
+    items: list[ReviewContextPlanItemRead]
+
+
+class ReviewContextRecipeItemRead(BaseModel):
+    """Позиция рецепта с названием ингредиента для контекста ревью."""
+
+    ingredient_id: int
+    ingredient_name_ru: str
+    ingredient_name_en: str
+    grams: float
+    state: RecipeItemState
+    note: str | None
+
+
+class ReviewContextRecipeRead(BaseModel):
+    """Домашний рацион в контексте ревью."""
+
+    id: int
+    patient_id: int
+    name: str
+    status: RecipeStatus
+    is_active: bool
+    total_kcal: float
+    total_grams: float
+    nutrients: dict[str, Any]
+    adequacy: dict[str, Any]
+    kcal_per_day: float | None
+    grams_per_day: float | None
+    meals_per_day: int
+    cooking_loss: float
+    rules_version: str | None
+    reviewer_id: int | None
+    reviewed_at: datetime | None
+    review_comment: str | None
+    created_at: datetime
+    updated_at: datetime
+    items: list[ReviewContextRecipeItemRead]
+
+
+class ReviewContextRead(BaseModel):
+    """Полный контекст ревью для ветеринара-нутрициолога."""
+
+    review: ReviewRead
+    history: list[ReviewHistoryItemRead]
+    patient: ReviewContextPatientRead
+    profile: ReviewContextProfileRead | None
+    plan: ReviewContextPlanRead | None
+    recipe: ReviewContextRecipeRead | None
+
+
 # --- Фото этикетки и ингредиенты (T-202) ------------------------------------
 
 FoodAnalysisStatus = Literal[

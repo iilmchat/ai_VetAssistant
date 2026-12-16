@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import {
@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Check,
   ClipboardCheck,
+  Eye,
+  History,
   Loader2,
   MessageSquare,
   RefreshCw,
@@ -15,11 +17,24 @@ import {
 } from 'lucide-react'
 import type {
   NutritionReview,
+  ReviewContext,
+  ReviewContextPatient,
+  ReviewContextPlan,
+  ReviewContextProfile,
+  ReviewContextRecipe,
   ReviewDecisionValue,
+  ReviewHistoryItem,
 } from '../features/nutrition/types'
-import { ApiError, decideReview, listReviewQueue } from '../lib/nutrition'
-import { formatDateTime } from '../lib/format'
+import {
+  ApiError,
+  decideReview,
+  getReviewContext,
+  listReviewQueue,
+} from '../lib/nutrition'
+import { formatDate, formatDateTime } from '../lib/format'
 import { errorMessage } from '../lib/utils'
+import { findingMessage } from '../features/nutrition/RecipeAdequacy'
+import { formatNutritionNumber } from '../features/nutrition/PlanCard'
 
 /** Сколько заявок показываем на странице очереди. */
 export const REVIEW_PAGE_SIZE = 20
@@ -221,6 +236,7 @@ export interface ReviewQueueViewProps {
   error: string | null
   onKindChange?: (kind: ReviewKindFilter) => void
   onDecide?: (review: NutritionReview, decision: ReviewDecisionValue) => void
+  onOpenContext?: (review: NutritionReview) => void
 }
 
 /**
@@ -238,6 +254,7 @@ export function ReviewQueueView({
   error,
   onKindChange,
   onDecide,
+  onOpenContext,
 }: ReviewQueueViewProps) {
   const { t, i18n } = useTranslation()
   const visible = useMemo(() => filterReviews(reviews, kind), [reviews, kind])
@@ -378,35 +395,43 @@ export function ReviewQueueView({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {review.status === 'pending' ? (
-                        <div className="flex flex-wrap justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => onDecide?.(review, 'approved')}
-                            className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[11.5px] font-medium text-accent transition-colors hover:bg-emerald-500/25"
-                          >
-                            {t('admin.nutrition.actions.approve')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onDecide?.(review, 'changes_requested')
-                            }
-                            className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn transition-colors hover:bg-amber-500/20"
-                          >
-                            {t('admin.nutrition.actions.changes')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDecide?.(review, 'rejected')}
-                            className="rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-danger transition-colors hover:bg-rose-500/20"
-                          >
-                            {t('admin.nutrition.actions.reject')}
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-ink-faint">—</span>
-                      )}
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onOpenContext?.(review)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          {t('admin.nutrition.actions.details')}
+                        </button>
+                        {review.status === 'pending' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => onDecide?.(review, 'approved')}
+                              className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[11.5px] font-medium text-accent transition-colors hover:bg-emerald-500/25"
+                            >
+                              {t('admin.nutrition.actions.approve')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onDecide?.(review, 'changes_requested')
+                              }
+                              className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn transition-colors hover:bg-amber-500/20"
+                            >
+                              {t('admin.nutrition.actions.changes')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDecide?.(review, 'rejected')}
+                              className="rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-danger transition-colors hover:bg-rose-500/20"
+                            >
+                              {t('admin.nutrition.actions.reject')}
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )
@@ -434,6 +459,631 @@ function decisionTitleKey(decision: ReviewDecisionValue): string {
   return 'admin.nutrition.decide.rejectTitle'
 }
 
+/** Возраст питомца в полных годах по дате рождения (`YYYY-MM-DD`). */
+export function reviewContextAgeYears(
+  birthDate: string | null,
+  now = new Date(),
+): number | null {
+  if (!birthDate) {
+    return null
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate.trim())
+  if (!match) {
+    return null
+  }
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const birth = new Date(year, month - 1, day)
+  if (Number.isNaN(birth.getTime())) {
+    return null
+  }
+  let years = now.getFullYear() - birth.getFullYear()
+  const beforeBirthday =
+    now.getMonth() < birth.getMonth() ||
+    (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())
+  if (beforeBirthday) {
+    years -= 1
+  }
+  return years >= 0 ? years : null
+}
+
+/** Загрузить контекст ревью через API (вынесено для тестирования). */
+export async function loadReviewContext(reviewId: number): Promise<ReviewContext> {
+  return getReviewContext(reviewId)
+}
+
+function reviewPlanStatusLabel(
+  status: ReviewContextPlan['status'],
+  t: TFunction,
+): string {
+  if (status === 'draft') {
+    return t('nutrition.plan.statusDraft')
+  }
+  if (status === 'active') {
+    return t('nutrition.plan.statusActive')
+  }
+  return t('nutrition.plan.statusArchived')
+}
+
+export interface ReviewContextModalProps {
+  review: NutritionReview
+  context: ReviewContext | null
+  loading: boolean
+  error: string | null
+  onClose: () => void
+}
+
+/**
+ * Модальное окно с полным контекстом ревью (U-06).
+ *
+ * Показывает питомца, профиль питания, план или рецепт, adequacy и историю
+ * ревью. Контакты и email владельца в ответе API отсутствуют и не выводятся.
+ */
+export function ReviewContextModal({
+  review,
+  context,
+  loading,
+  error,
+  onClose,
+}: ReviewContextModalProps) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.language
+  const dash = t('admin.nutrition.context.notSet')
+
+  function field(label: string, value: string) {
+    return (
+      <div className="min-w-0">
+        <dt className="text-[10px] uppercase tracking-wide text-ink-muted">
+          {label}
+        </dt>
+        <dd className="mt-0.5 break-words text-[12px] text-ink-soft">
+          {value}
+        </dd>
+      </div>
+    )
+  }
+
+  function renderPatient(patient: ReviewContextPatient) {
+    const age = reviewContextAgeYears(patient.birth_date)
+    const weight =
+      patient.weight !== null
+        ? t('admin.nutrition.context.patient.weightValue', {
+            weight: formatNutritionNumber(patient.weight, language, 1),
+          })
+        : dash
+    return (
+      <section className="rounded-xl border border-line-soft bg-tint p-3.5">
+        <h3 className="text-[12.5px] font-semibold text-ink-strong">
+          {t('admin.nutrition.context.patient.title')}
+        </h3>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+          {field(
+            t('admin.nutrition.context.patient.name'),
+            patient.name || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.patient.species'),
+            t(`nutrition.food.species.${patient.species}`, {
+              defaultValue: patient.species,
+            }),
+          )}
+          {field(
+            t('admin.nutrition.context.patient.breed'),
+            patient.breed || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.patient.birthDate'),
+            patient.birth_date
+              ? formatDate(patient.birth_date, language)
+              : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.patient.age'),
+            age !== null
+              ? t('admin.nutrition.context.patient.ageYears', { years: age })
+              : dash,
+          )}
+          {field(t('admin.nutrition.context.patient.weight'), weight)}
+          {field(
+            t('admin.nutrition.context.patient.allergies'),
+            patient.known_allergies || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.patient.chronic'),
+            patient.chronic_conditions || dash,
+          )}
+        </dl>
+      </section>
+    )
+  }
+
+  function renderProfile(profile: ReviewContextProfile) {
+    const conditions =
+      profile.medical_conditions.length > 0
+        ? profile.medical_conditions
+            .map((code) =>
+              t(`nutrition.conditions.${code}`, { defaultValue: code }),
+            )
+            .join(', ')
+        : dash
+    const targetWeight =
+      profile.target_weight_kg !== null
+        ? t('admin.nutrition.context.profile.targetWeightValue', {
+            weight: formatNutritionNumber(
+              profile.target_weight_kg,
+              language,
+              1,
+            ),
+          })
+        : dash
+    return (
+      <section className="rounded-xl border border-line-soft bg-tint p-3.5">
+        <h3 className="text-[12.5px] font-semibold text-ink-strong">
+          {t('admin.nutrition.context.profile.title')}
+        </h3>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+          {field(
+            t('admin.nutrition.context.profile.bcs'),
+            profile.bcs !== null ? `${profile.bcs}/9` : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.mcs'),
+            profile.mcs !== null ? `${profile.mcs}/3` : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.neutered'),
+            profile.neutered
+              ? t('admin.nutrition.context.profile.yes')
+              : t('admin.nutrition.context.profile.no'),
+          )}
+          {field(
+            t('admin.nutrition.context.profile.activity'),
+            t(`nutrition.activityLevels.${profile.activity_level}`, {
+              defaultValue: profile.activity_level,
+            }),
+          )}
+          {field(
+            t('admin.nutrition.context.profile.dietType'),
+            t(`nutrition.dietTypes.${profile.diet_type}`, {
+              defaultValue: profile.diet_type,
+            }),
+          )}
+          {field(
+            t('admin.nutrition.context.profile.targetWeight'),
+            targetWeight,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.conditions'),
+            conditions,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.foodAllergies'),
+            profile.food_allergies || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.currentFood'),
+            profile.current_food_id !== null
+              ? t('admin.nutrition.context.profile.currentFoodValue', {
+                  id: profile.current_food_id,
+                })
+              : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.profile.notes'),
+            profile.notes || dash,
+          )}
+        </dl>
+      </section>
+    )
+  }
+
+  function renderPlan(plan: ReviewContextPlan) {
+    return (
+      <section className="rounded-xl border border-line-soft bg-tint p-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[12.5px] font-semibold text-ink-strong">
+            {t('admin.nutrition.context.plan.title')}
+          </h3>
+          <span className="text-[11px] text-ink-muted">
+            {t('admin.nutrition.context.plan.version', {
+              version: plan.version,
+            })}
+          </span>
+          <span className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10.5px] text-ink-soft">
+            {reviewPlanStatusLabel(plan.status, t)}
+          </span>
+        </div>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-3">
+          {field(
+            t('admin.nutrition.context.plan.rer'),
+            `${formatNutritionNumber(plan.rer_kcal, language, 0)} ${t('nutrition.units.kcal')}`,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.mer'),
+            `${formatNutritionNumber(plan.mer_kcal, language, 0)} ${t('nutrition.units.kcal')} × ${formatNutritionNumber(plan.mer_factor, language, 2)}`,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.kcal'),
+            t('admin.nutrition.context.plan.range', {
+              min: formatNutritionNumber(plan.kcal_target_min, language, 0),
+              max: formatNutritionNumber(plan.kcal_target_max, language, 0),
+            }),
+          )}
+          {field(
+            t('admin.nutrition.context.plan.water'),
+            `${t('admin.nutrition.context.plan.range', {
+              min: formatNutritionNumber(plan.water_ml_min, language, 0),
+              max: formatNutritionNumber(plan.water_ml_max, language, 0),
+            })} ${t('nutrition.units.ml')}`,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.vetReview'),
+            plan.vet_review_required
+              ? t('admin.nutrition.context.profile.yes')
+              : t('admin.nutrition.context.profile.no'),
+          )}
+          {field(
+            t('admin.nutrition.context.plan.rules'),
+            plan.rules_version || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.flags'),
+            plan.safety_flags.length > 0
+              ? plan.safety_flags
+                  .map((code) =>
+                    t(`nutrition.warnings.${code}`, { defaultValue: code }),
+                  )
+                  .join('; ')
+              : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.explanation'),
+            plan.explanation || dash,
+          )}
+          {field(
+            t('admin.nutrition.context.plan.sources'),
+            plan.sources.length > 0 ? plan.sources.join(', ') : dash,
+          )}
+        </dl>
+        <h4 className="mt-3 text-[11.5px] font-semibold text-ink">
+          {t('admin.nutrition.context.plan.items')}
+        </h4>
+        {plan.items.length === 0 ? (
+          <p className="mt-1 text-[11.5px] text-ink-muted">
+            {t('admin.nutrition.context.plan.noItems')}
+          </p>
+        ) : (
+          <ul className="mt-1.5 space-y-1.5">
+            {plan.items.map((item, index) => (
+              <li
+                key={`${item.food_id}-${item.role}-${index}`}
+                className="rounded-lg border border-line-soft bg-panel px-2.5 py-2 text-[11.5px]"
+              >
+                <p className="font-medium text-ink">
+                  {[item.food_brand, item.food_name]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <p className="mt-1 text-ink-muted">
+                  {t('admin.nutrition.context.plan.itemRole')}:{' '}
+                  {t(`admin.nutrition.context.roles.${item.role}`, {
+                    defaultValue: item.role,
+                  })}{' '}
+                  · {t('admin.nutrition.context.plan.itemGrams')}:{' '}
+                  {formatNutritionNumber(item.grams_per_day, language, 0)}{' '}
+                  {t('nutrition.units.gram')} ·{' '}
+                  {t('admin.nutrition.context.plan.itemKcal')}:{' '}
+                  {formatNutritionNumber(item.kcal_per_day, language, 0)}{' '}
+                  {t('nutrition.units.kcal')} ·{' '}
+                  {t('admin.nutrition.context.plan.itemMeals')}:{' '}
+                  {item.meals_per_day}
+                </p>
+                {item.schedule.length > 0 && (
+                  <p className="mt-0.5 text-ink-muted">
+                    {t('admin.nutrition.context.plan.itemSchedule')}:{' '}
+                    {item.schedule.join(', ')}
+                  </p>
+                )}
+                {item.notes && (
+                  <p className="mt-0.5 break-words text-ink-muted">
+                    {t('admin.nutrition.context.plan.itemNotes')}:{' '}
+                    {item.notes}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  function renderRecipe(recipe: ReviewContextRecipe) {
+    const findings = recipe.adequacy?.findings ?? []
+    const nutrientEntries = Object.entries(recipe.nutrients ?? {})
+    return (
+      <section className="rounded-xl border border-line-soft bg-tint p-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[12.5px] font-semibold text-ink-strong">
+            {t('admin.nutrition.context.recipe.title')}
+          </h3>
+          <span className="text-[12px] font-medium text-ink">
+            {recipe.name}
+          </span>
+          <span className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10.5px] text-ink-soft">
+            {t(`nutrition.recipes.status.${recipe.status}`, {
+              defaultValue: recipe.status,
+            })}
+          </span>
+          {recipe.is_active && (
+            <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10.5px] text-accent">
+              {t('admin.nutrition.context.recipe.active')}
+            </span>
+          )}
+        </div>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-3">
+          {field(
+            t('admin.nutrition.context.recipe.kcal'),
+            `${formatNutritionNumber(recipe.total_kcal, language, 1)} ${t('nutrition.units.kcal')}`,
+          )}
+          {field(
+            t('admin.nutrition.context.recipe.grams'),
+            `${formatNutritionNumber(recipe.total_grams, language, 1)} ${t('nutrition.units.gram')}`,
+          )}
+          {field(
+            t('admin.nutrition.context.recipe.meals'),
+            String(recipe.meals_per_day),
+          )}
+          {field(
+            t('admin.nutrition.context.recipe.kcalPerDay'),
+            recipe.kcal_per_day !== null
+              ? `${formatNutritionNumber(recipe.kcal_per_day, language, 0)} ${t('nutrition.units.kcal')}`
+              : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.recipe.gramsPerDay'),
+            recipe.grams_per_day !== null
+              ? `${formatNutritionNumber(recipe.grams_per_day, language, 0)} ${t('nutrition.units.gram')}`
+              : dash,
+          )}
+          {field(
+            t('admin.nutrition.context.recipe.rules'),
+            recipe.rules_version || dash,
+          )}
+        </dl>
+
+        {nutrientEntries.length > 0 && (
+          <>
+            <h4 className="mt-3 text-[11.5px] font-semibold text-ink">
+              {t('admin.nutrition.context.recipe.nutrients')}
+            </h4>
+            <dl className="mt-1 grid gap-1.5 sm:grid-cols-3">
+              {nutrientEntries.map(([key, value]) =>
+                field(
+                  t(`nutrition.recipes.nutrients.${key}`, {
+                    defaultValue: key,
+                  }),
+                  value !== null && typeof value === 'number'
+                    ? formatNutritionNumber(value, language, 2)
+                    : dash,
+                ),
+              )}
+            </dl>
+          </>
+        )}
+
+        <h4 className="mt-3 text-[11.5px] font-semibold text-ink">
+          {t('admin.nutrition.context.recipe.adequacy')}
+        </h4>
+        {recipe.adequacy?.nutrient_data_incomplete && (
+          <p className="mt-1 rounded-lg border border-amber-500/25 bg-amber-500/[0.07] px-2.5 py-2 text-[11px] text-warn">
+            {t('admin.nutrition.context.recipe.incomplete')}
+          </p>
+        )}
+        {findings.length === 0 ? (
+          <p className="mt-1 text-[11.5px] text-ink-muted">
+            {t('admin.nutrition.context.recipe.noFindings')}
+          </p>
+        ) : (
+          <ul className="mt-1.5 space-y-1">
+            {findings.map((finding, index) => {
+              const localized = i18n.language.startsWith('en')
+                ? t(`nutrition.recipes.findings.${finding.code}`, {
+                    defaultValue: findingMessage(finding, i18n.language),
+                  })
+                : findingMessage(finding, i18n.language)
+              return (
+                <li
+                  key={`${finding.code}-${finding.nutrient}-${index}`}
+                  className="rounded-lg border border-line-soft bg-panel px-2.5 py-1.5 text-[11px] text-ink-soft"
+                >
+                  <span className="font-medium">
+                    {t(
+                      `nutrition.recipes.adequacy.severity.${finding.severity}`,
+                      { defaultValue: finding.severity },
+                    )}
+                    :
+                  </span>{' '}
+                  {localized}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        <h4 className="mt-3 text-[11.5px] font-semibold text-ink">
+          {t('admin.nutrition.context.recipe.items')}
+        </h4>
+        {recipe.items.length === 0 ? (
+          <p className="mt-1 text-[11.5px] text-ink-muted">
+            {t('admin.nutrition.context.recipe.noItems')}
+          </p>
+        ) : (
+          <ul className="mt-1.5 space-y-1.5">
+            {recipe.items.map((item, index) => {
+              const name = i18n.language.startsWith('en')
+                ? item.ingredient_name_en || item.ingredient_name_ru
+                : item.ingredient_name_ru || item.ingredient_name_en
+              return (
+                <li
+                  key={`${item.ingredient_id}-${index}`}
+                  className="rounded-lg border border-line-soft bg-panel px-2.5 py-2 text-[11.5px]"
+                >
+                  <p className="font-medium text-ink">{name}</p>
+                  <p className="mt-0.5 text-ink-muted">
+                    {t('admin.nutrition.context.recipe.itemGrams')}:{' '}
+                    {formatNutritionNumber(item.grams, language, 1)}{' '}
+                    {t('nutrition.units.gram')} ·{' '}
+                    {t('admin.nutrition.context.recipe.itemState')}:{' '}
+                    {t(`nutrition.recipes.item.${item.state}`, {
+                      defaultValue: item.state,
+                    })}
+                  </p>
+                  {item.note && (
+                    <p className="mt-0.5 break-words text-ink-muted">
+                      {t('admin.nutrition.context.recipe.itemNote')}:{' '}
+                      {item.note}
+                    </p>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  function renderHistory(history: ReviewHistoryItem[]) {
+    return (
+      <section className="rounded-xl border border-line-soft bg-tint p-3.5">
+        <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-strong">
+          <History className="h-3.5 w-3.5 text-accent-icon" />
+          {t('admin.nutrition.context.history.title')}
+        </h3>
+        {history.length === 0 ? (
+          <p className="mt-1.5 text-[11.5px] text-ink-muted">
+            {t('admin.nutrition.context.history.empty')}
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {history.map((item) => (
+              <li
+                key={item.id}
+                className="rounded-lg border border-line-soft bg-panel px-2.5 py-2 text-[11.5px]"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${statusBadgeClass(item.status)}`}
+                  >
+                    {t(`admin.nutrition.status.${item.status}`)}
+                  </span>
+                  <span className="text-ink-muted">
+                    {t('admin.nutrition.context.history.created')}:{' '}
+                    {formatDateTime(item.created_at, language)}
+                  </span>
+                  {item.resolved_at && (
+                    <span className="text-ink-muted">
+                      {t('admin.nutrition.context.history.resolved')}:{' '}
+                      {formatDateTime(item.resolved_at, language)}
+                    </span>
+                  )}
+                  {item.reviewer_id !== null && (
+                    <span className="text-ink-muted">
+                      {t('admin.nutrition.context.history.reviewer', {
+                        id: item.reviewer_id,
+                      })}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 break-words text-ink-soft">
+                  {item.comment ||
+                    t('admin.nutrition.context.history.noComment')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 py-6 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('admin.nutrition.context.title')}
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-accent">
+            <ClipboardCheck className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[15px] font-semibold text-ink-strong">
+              {t('admin.nutrition.context.title')}
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-ink-muted">
+              {t(`admin.nutrition.kind.${reviewKind(review)}`)}{' '}
+              {t('admin.nutrition.decide.reviewId', { id: review.id })}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('admin.nutrition.context.close')}
+            className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {loading && (
+          <div
+            role="status"
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-line-soft bg-tint py-10 text-[12.5px] text-ink-muted"
+          >
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('admin.nutrition.context.loading')}
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3.5 py-3 text-[12.5px] text-danger"
+          >
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && context && (
+          <div className="mt-4 space-y-3">
+            {renderPatient(context.patient)}
+            {context.profile && renderProfile(context.profile)}
+            {context.plan && renderPlan(context.plan)}
+            {context.recipe && renderRecipe(context.recipe)}
+            {renderHistory(context.history)}
+          </div>
+        )}
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-line px-4 py-2 text-[12.5px] text-ink-soft hover:bg-hover"
+          >
+            {t('admin.nutrition.context.close')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Очередь клинического ревью питания для админ-панели.
  *
@@ -455,6 +1105,14 @@ export function AdminNutritionReviews() {
   const [comment, setComment] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  const [contextTarget, setContextTarget] = useState<NutritionReview | null>(
+    null,
+  )
+  const [context, setContext] = useState<ReviewContext | null>(null)
+  const [contextLoading, setContextLoading] = useState(false)
+  const [contextError, setContextError] = useState<string | null>(null)
+  const contextRequestRef = useRef(0)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -500,6 +1158,39 @@ export function AdminNutritionReviews() {
     setTarget(null)
     setComment('')
     setActionError(null)
+  }
+
+  async function openContext(review: NutritionReview) {
+    const requestId = contextRequestRef.current + 1
+    contextRequestRef.current = requestId
+    setContextTarget(review)
+    setContext(null)
+    setContextLoading(true)
+    setContextError(null)
+    setNotice(null)
+    try {
+      const loaded = await loadReviewContext(review.id)
+      if (contextRequestRef.current === requestId) {
+        setContext(loaded)
+      }
+    } catch (requestError) {
+      if (contextRequestRef.current === requestId) {
+        const key = reviewErrorKey(requestError)
+        setContextError(key ? t(key) : errorMessage(requestError))
+      }
+    } finally {
+      if (contextRequestRef.current === requestId) {
+        setContextLoading(false)
+      }
+    }
+  }
+
+  function closeContext() {
+    contextRequestRef.current += 1
+    setContextTarget(null)
+    setContext(null)
+    setContextLoading(false)
+    setContextError(null)
   }
 
   async function submitDecision() {
@@ -580,6 +1271,9 @@ export function AdminNutritionReviews() {
           setPage(0)
         }}
         onDecide={openDecision}
+        onOpenContext={(review) => {
+          void openContext(review)
+        }}
       />
 
       {total > REVIEW_PAGE_SIZE && (
@@ -613,6 +1307,16 @@ export function AdminNutritionReviews() {
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
+      )}
+
+      {contextTarget && (
+        <ReviewContextModal
+          review={contextTarget}
+          context={context}
+          loading={contextLoading}
+          error={contextError}
+          onClose={closeContext}
+        />
       )}
 
       {target && (

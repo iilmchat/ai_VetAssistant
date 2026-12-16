@@ -7,6 +7,7 @@ import en from '../../locales/en.json'
 import ru from '../../locales/ru.json'
 import type { Patient } from '../../types'
 import type {
+  AdequacyFinding,
   Ingredient,
   Recipe,
 } from './types'
@@ -16,6 +17,7 @@ import type { RecipeItemDraft } from './RecipeItemRow'
 import {
   RecipeAdequacy,
   adequacyTone,
+  findingMessage,
 } from './RecipeAdequacy'
 import { RecipeReviewStatus } from './RecipeReviewStatus'
 import {
@@ -349,6 +351,73 @@ describe('итоги и adequacy', () => {
     expect(html).toContain('Критично')
     expect(html).toContain('Таурин ниже нормы для кошек.')
     expect(html).toContain('не заменяет клиническое ревью')
+  })
+
+  it('локализует adequacy в EN по кодам и сохраняет fallback', async () => {
+    const codes = [
+      'protein_gap',
+      'fat_gap',
+      'ca_p_imbalance',
+      'calcium_gap',
+      'taurine_gap',
+      'arachidonic_gap',
+      'mineral_gap',
+      'vitamin_gap',
+      'omega3_gap',
+      'nutrient_data_incomplete',
+      'condition_review',
+    ] as const
+    for (const code of codes) {
+      const ruValue = (ru.nutrition.recipes.findings as Record<string, string>)[
+        code
+      ]
+      const enValue = (en.nutrition.recipes.findings as Record<string, string>)[
+        code
+      ]
+      expect(ruValue).toBeTruthy()
+      expect(enValue).toBeTruthy()
+      expect(enValue).not.toMatch(/[А-Яа-яЁё]/)
+    }
+
+    const finding: AdequacyFinding = {
+      code: 'taurine_gap',
+      severity: 'critical',
+      nutrient: 'taurine',
+      message_ru: 'Русский текст находки.',
+      action_ru: 'Обсудите с врачом.',
+    }
+    expect(findingMessage(finding, 'ru')).toBe('Русский текст находки.')
+    expect(findingMessage(finding, 'en')).toBe('Русский текст находки.')
+    expect(
+      findingMessage({ ...finding, message_en: 'English finding.' }, 'en'),
+    ).toBe('English finding.')
+    expect(
+      findingMessage({ ...finding, message_en: '   ' }, 'en'),
+    ).toBe('Русский текст находки.')
+
+    await i18n.changeLanguage('en')
+    try {
+      const html = render(
+        createElement(RecipeAdequacy, {
+          adequacy: {
+            ...CRITICAL_ADEQUACY,
+            findings: [
+              finding,
+              {
+                ...finding,
+                code: 'custom_unknown_code',
+                message_ru: 'Запасной русский текст.',
+              },
+            ],
+          },
+        }),
+      )
+      expect(html).toContain('Taurine is below the feline requirement.')
+      expect(html).not.toContain('Таурин ниже нормы для кошек.')
+      expect(html).toContain('Запасной русский текст.')
+    } finally {
+      await i18n.changeLanguage('ru')
+    }
   })
 })
 

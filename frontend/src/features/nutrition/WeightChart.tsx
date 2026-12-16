@@ -7,10 +7,15 @@ import {
   Plus,
   RefreshCw,
   Scale,
+  Trash2,
   TrendingUp,
 } from 'lucide-react'
 import type { Patient } from '../../types'
-import { createWeight, listWeights } from '../../lib/nutrition'
+import {
+  createWeight,
+  deleteWeightLog,
+  listWeights,
+} from '../../lib/nutrition'
 import { errorMessage, isAbortError } from '../../lib/utils'
 import type {
   NutritionProfile,
@@ -23,6 +28,7 @@ import { WarningBanner } from './WarningBanner'
 import {
   dateRangeQuery,
   defaultDayRange,
+  deleteEntryErrorKey,
   formatDiaryDate,
   toDateInput,
 } from './Diary'
@@ -188,6 +194,19 @@ export function weightFormErrors(form: WeightForm): string[] {
   return errors
 }
 
+/**
+ * Удалить измерение веса через API и вернуть обновлённый список.
+ *
+ * График и последний вес пересчитываются из возвращённого массива.
+ */
+export async function deleteWeightEntry(
+  weightId: number,
+  weights: WeightLog[],
+): Promise<WeightLog[]> {
+  await deleteWeightLog(weightId)
+  return weights.filter((item) => item.id !== weightId)
+}
+
 function WeightSkeleton() {
   return (
     <div className="animate-pulse rounded-2xl border border-line bg-panel/60 p-4" aria-hidden="true">
@@ -224,8 +243,14 @@ export function WeightChart({
   const [form, setForm] = useState<WeightForm>(emptyWeightForm)
   const [formErrors, setFormErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{
+    title: string
+    text: string
+  } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [removedWeightIds, setRemovedWeightIds] = useState<number[]>([])
 
   useEffect(() => {
     if (weights !== undefined) {
@@ -252,7 +277,9 @@ export function WeightChart({
     return () => controller.abort()
   }, [patient.id, weights, reloadKey])
 
-  const items = weights ?? loadedWeights
+  const items = (weights ?? loadedWeights).filter(
+    (item) => !removedWeightIds.includes(item.id),
+  )
   const isLoading = loading ?? (weights === undefined ? internalLoading : false)
   const errorText = error !== undefined ? error : internalError
   const targetWeightKg = profile?.target_weight_kg ?? null
@@ -289,11 +316,41 @@ export function WeightChart({
         setLoadedWeights((previous) => [created, ...previous])
       }
       setForm((previous) => ({ ...previous, weightKg: '', bcs: '' }))
-      setNotice(t('nutrition.weight.form.saved'))
+      setNotice({
+        title: t('nutrition.weight.form.title'),
+        text: t('nutrition.weight.form.saved'),
+      })
     } catch (cause) {
       setActionError(errorMessage(cause))
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handleDeleteWeight(item: WeightLog) {
+    if (deletingId !== null || !online) {
+      return
+    }
+    setDeletingId(item.id)
+    setActionError(null)
+    setNotice(null)
+    try {
+      const next = await deleteWeightEntry(item.id, items)
+      if (weights === undefined) {
+        setLoadedWeights(next)
+      }
+      setRemovedWeightIds((previous) =>
+        previous.includes(item.id) ? previous : [...previous, item.id],
+      )
+      setConfirmDeleteId(null)
+      setNotice({
+        title: t('nutrition.delete.weightDeletedTitle'),
+        text: t('nutrition.delete.weightDeleted'),
+      })
+    } catch (cause) {
+      setActionError(t(deleteEntryErrorKey(cause, 'weightError')))
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -336,8 +393,8 @@ export function WeightChart({
       {notice && (
         <WarningBanner
           variant="info"
-          title={t('nutrition.weight.form.title')}
-          text={notice}
+          title={notice.title}
+          text={notice.text}
         />
       )}
 
@@ -601,6 +658,49 @@ export function WeightChart({
                           }`
                         : t('nutrition.weight.list.bcsNone')}
                     </span>
+                    {confirmDeleteId === item.id ? (
+                      <span className="flex items-center gap-1">
+                        <span className="text-ink-soft">
+                          {t('nutrition.delete.confirmPrompt')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void handleDeleteWeight(item)
+                          }}
+                          disabled={deletingId !== null || !online}
+                          className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                        >
+                          {deletingId === item.id && (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          )}
+                          {t('nutrition.delete.yes')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={deletingId === item.id}
+                          className="rounded-lg border border-line px-2 py-1 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                        >
+                          {t('nutrition.delete.no')}
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        disabled={deletingId !== null || !online}
+                        aria-label={t('nutrition.delete.weightAria')}
+                        title={t('nutrition.delete.action')}
+                        className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
+                      >
+                        {deletingId === item.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
                   </li>
                 )
               })}

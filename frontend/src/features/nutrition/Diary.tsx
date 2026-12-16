@@ -7,11 +7,13 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Trash2,
   Utensils,
 } from 'lucide-react'
 import type { Patient } from '../../types'
 import {
   createFeedingLog,
+  deleteFeedingLog,
   listFeedingLogs,
   listFoods,
 } from '../../lib/nutrition'
@@ -283,6 +285,38 @@ export function diaryErrorKey(error: unknown): string | null {
   return null
 }
 
+/** Ключ перевода для ошибок удаления записи/измерения. */
+export function deleteEntryErrorKey(
+  error: unknown,
+  fallback: 'logError' | 'weightError',
+): string {
+  const code = errorCode(error)
+  if (code === 'not_found') {
+    return 'nutrition.delete.notFound'
+  }
+  if (code === 'forbidden') {
+    return 'nutrition.delete.forbidden'
+  }
+  if (code === 'network_error') {
+    return 'nutrition.delete.network'
+  }
+  return `nutrition.delete.${fallback}`
+}
+
+/**
+ * Удалить запись дневника через API и вернуть обновлённый список.
+ *
+ * Вынесено из компонента, чтобы тестировать контракт без DOM: после успеха
+ * возвращается список без удалённой записи, поэтому суммы ккал пересчитаются.
+ */
+export async function deleteFeedingLogEntry(
+  logId: number,
+  logs: FeedingLog[],
+): Promise<FeedingLog[]> {
+  await deleteFeedingLog(logId)
+  return logs.filter((log) => log.id !== logId)
+}
+
 function DiarySkeleton() {
   return (
     <div className="space-y-2" aria-hidden="true">
@@ -330,8 +364,14 @@ export function Diary({
   const [formErrors, setFormErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [quickBusy, setQuickBusy] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{
+    title: string
+    text: string
+  } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [removedLogIds, setRemovedLogIds] = useState<number[]>([])
 
   useEffect(() => {
     if (logs !== undefined) {
@@ -372,7 +412,9 @@ export function Diary({
     return () => controller.abort()
   }, [foods, patient.species, patient.id])
 
-  const items = logs ?? loadedLogs
+  const items = (logs ?? loadedLogs).filter(
+    (log) => !removedLogIds.includes(log.id),
+  )
   const foodList = foods ?? loadedFoods
   const isLoading = loading ?? (logs === undefined ? internalLoading : false)
   const errorText = error !== undefined ? error : internalError
@@ -412,12 +454,42 @@ export function Diary({
         }),
       })
       prependLog(created)
-      setNotice(t('nutrition.diary.quick.addedBody'))
+      setNotice({
+        title: t('nutrition.diary.addedTitle'),
+        text: t('nutrition.diary.quick.addedBody'),
+      })
     } catch (cause) {
       const key = diaryErrorKey(cause)
       setActionError(key ? t(key) : errorMessage(cause))
     } finally {
       setQuickBusy(false)
+    }
+  }
+
+  async function handleDeleteLog(log: FeedingLog) {
+    if (deletingId !== null || !online) {
+      return
+    }
+    setDeletingId(log.id)
+    setActionError(null)
+    setNotice(null)
+    try {
+      const next = await deleteFeedingLogEntry(log.id, items)
+      if (logs === undefined) {
+        setLoadedLogs(next)
+      }
+      setRemovedLogIds((previous) =>
+        previous.includes(log.id) ? previous : [...previous, log.id],
+      )
+      setConfirmDeleteId(null)
+      setNotice({
+        title: t('nutrition.delete.logDeletedTitle'),
+        text: t('nutrition.delete.logDeleted'),
+      })
+    } catch (cause) {
+      setActionError(t(deleteEntryErrorKey(cause, 'logError')))
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -449,7 +521,10 @@ export function Diary({
         grams: '',
         note: '',
       }))
-      setNotice(t('nutrition.diary.form.added'))
+      setNotice({
+        title: t('nutrition.diary.addedTitle'),
+        text: t('nutrition.diary.form.added'),
+      })
     } catch (cause) {
       const key = diaryErrorKey(cause)
       setActionError(key ? t(key) : errorMessage(cause))
@@ -514,8 +589,8 @@ export function Diary({
       {notice && (
         <WarningBanner
           variant="info"
-          title={t('nutrition.diary.addedTitle')}
-          text={notice}
+          title={notice.title}
+          text={notice.text}
         />
       )}
 
@@ -727,7 +802,7 @@ export function Diary({
                           </p>
                         )}
                       </div>
-                      <div className="flex shrink-0 items-baseline gap-2 text-[10.5px] text-ink-muted">
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 text-[10.5px] text-ink-muted">
                         <span>{formatDiaryTime(log.eaten_at, language)}</span>
                         <span>
                           {formatNutritionNumber(log.amount_g, language, 1)}{' '}
@@ -737,6 +812,49 @@ export function Diary({
                           {formatNutritionNumber(log.kcal, language, 1)}{' '}
                           {t('nutrition.units.kcal')}
                         </span>
+                        {confirmDeleteId === log.id ? (
+                          <span className="flex items-center gap-1">
+                            <span className="text-ink-soft">
+                              {t('nutrition.delete.confirmPrompt')}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void handleDeleteLog(log)
+                              }}
+                              disabled={deletingId !== null || !online}
+                              className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                            >
+                              {deletingId === log.id && (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              )}
+                              {t('nutrition.delete.yes')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              disabled={deletingId === log.id}
+                              className="rounded-lg border border-line px-2 py-1 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                            >
+                              {t('nutrition.delete.no')}
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(log.id)}
+                            disabled={deletingId !== null || !online}
+                            aria-label={t('nutrition.delete.logAria')}
+                            title={t('nutrition.delete.action')}
+                            className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
+                          >
+                            {deletingId === log.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        )}
                       </div>
                     </li>
                   ))}

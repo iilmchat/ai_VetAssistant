@@ -490,6 +490,7 @@ export function NutritionPage({
               onCreatePlan={() => setTab('plan')}
               onPlanUpdated={handlePlanUpdated}
               onAskChat={onAskChat}
+              onOpenRecipes={() => setTab('recipes')}
             />
           ) : dataReady ? (
             <PlanWizard

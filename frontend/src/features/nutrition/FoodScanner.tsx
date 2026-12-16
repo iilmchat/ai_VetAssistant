@@ -10,11 +10,13 @@ import {
   RefreshCw,
   Save,
   ScanLine,
+  Trash2,
   X,
 } from 'lucide-react'
 import type { Patient } from '../../types'
 import {
   confirmAnalysis,
+  deleteFoodAnalysis,
   getAnalysis,
   uploadFoodPhoto,
 } from '../../lib/nutrition'
@@ -563,6 +565,35 @@ function errorCode(error: unknown): string | null {
   return null
 }
 
+/** Понятный ключ ошибки удаления анализа. */
+export function scanDeleteErrorKey(error: unknown): string {
+  const code = errorCode(error)
+  if (code === 'not_found') {
+    return 'nutrition.scan.deleteErrorNotFound'
+  }
+  if (code === 'forbidden') {
+    return 'nutrition.scan.deleteErrorForbidden'
+  }
+  if (code === 'network_error') {
+    return 'nutrition.scan.errors.network'
+  }
+  return 'nutrition.scan.deleteError'
+}
+
+/**
+ * Удалить анализ через API и сбросить локальное состояние сканера.
+ *
+ * Корм, созданный подтверждением, не удаляется: это отдельная сущность.
+ * Сброс вызывается только после успешного ответа сервера.
+ */
+export async function deleteAnalysisAndReset(
+  analysisId: number,
+  reset: () => void,
+): Promise<void> {
+  await deleteFoodAnalysis(analysisId)
+  reset()
+}
+
 function replaceExtension(name: string): string {
   return `${name.replace(/\.[^.]+$/, '') || 'label'}.jpg`
 }
@@ -694,7 +725,10 @@ export function FoodScanner({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [pollingTimedOut, setPollingTimedOut] = useState(false)
   const [permissionDenied, setPermissionDenied] = useState(
     initialPermissionDenied,
@@ -843,6 +877,8 @@ export function FoodScanner({
     setPreview(null)
     setLocalError(null)
     setActionError(null)
+    setNotice(null)
+    setConfirmDelete(false)
     setPollingTimedOut(false)
     setPermissionDenied(false)
     setCameraBusy(false)
@@ -854,6 +890,8 @@ export function FoodScanner({
     options: { fromQueue?: boolean } = {},
   ) {
     setActionError(null)
+    setNotice(null)
+    setConfirmDelete(false)
     setPermissionDenied(false)
 
     if (isOfflineNow(online) && !options.fromQueue) {
@@ -973,6 +1011,24 @@ export function FoodScanner({
     }))
   }
 
+  async function handleDeleteAnalysis() {
+    if (analysis === null || deleting || polling) {
+      return
+    }
+    setDeleting(true)
+    setActionError(null)
+    setNotice(null)
+    try {
+      await deleteAnalysisAndReset(analysis.id, resetScan)
+      setNotice(t('nutrition.scan.deleteNotice'))
+    } catch (cause) {
+      setConfirmDelete(false)
+      setActionError(t(scanDeleteErrorKey(cause)))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   async function handleConfirm() {
     if (analysis === null || confirming) {
       return
@@ -1043,9 +1099,47 @@ export function FoodScanner({
           </p>
         </div>
         {analysis !== null && (
-          <span className="rounded-full border border-line bg-tint px-2 py-0.5 text-[10px] text-ink-muted">
-            {t(STATUS_KEY[analysis.status])}
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span className="rounded-full border border-line bg-tint px-2 py-0.5 text-[10px] text-ink-muted">
+              {t(STATUS_KEY[analysis.status])}
+            </span>
+            {confirmDelete ? (
+              <span className="flex flex-wrap items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] px-2 py-1 text-[10.5px] text-danger">
+                <span>{t('nutrition.scan.deleteConfirm')}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleDeleteAnalysis()
+                  }}
+                  disabled={deleting || polling || !online}
+                  className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                >
+                  {deleting && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {deleting
+                    ? t('nutrition.scan.deleteDeleting')
+                    : t('nutrition.scan.deleteYes')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                  className="rounded-lg border border-line px-2 py-1 text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                >
+                  {t('nutrition.scan.deleteNo')}
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                disabled={deleting || polling || !online}
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[10.5px] font-medium text-ink-soft transition-colors hover:bg-rose-500/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('nutrition.scan.delete')}
+              </button>
+            )}
+          </div>
         )}
       </header>
 
@@ -1087,6 +1181,13 @@ export function FoodScanner({
           variant="info"
           title={t('nutrition.scan.offline.savedTitle')}
           text={offlineNotice}
+        />
+      )}
+      {notice && (
+        <WarningBanner
+          variant="info"
+          title={t('nutrition.scan.deleteNoticeTitle')}
+          text={notice}
         />
       )}
       {queuedPhotos.length > 0 && (

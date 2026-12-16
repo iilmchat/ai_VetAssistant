@@ -25,7 +25,7 @@ from fastapi import (
 from loguru import logger
 
 from app.auth import get_current_user
-from app.database import Database, User, get_database, get_patient
+from app.database import Database, Patient, User, get_database, get_patient
 from app.nutrition.jobs import process_food_analysis
 from app.nutrition.metrics import (
     record_feeding_log,
@@ -33,7 +33,15 @@ from app.nutrition.metrics import (
     record_vet_review,
     record_weight_entry,
 )
-from app.nutrition.models import FeedingPlan, FeedingPlanItem, Ingredient, Recipe, RecipeItem
+from app.nutrition.models import (
+    FeedingPlan,
+    FeedingPlanItem,
+    Food,
+    Ingredient,
+    NutritionProfile,
+    Recipe,
+    RecipeItem,
+)
 from app.nutrition.planner import PlanBuildError
 from app.nutrition.recipe_service import (
     activate_recipe,
@@ -55,19 +63,31 @@ from app.nutrition.repository import (
     create_review_request,
     create_weight_log,
     decide_review,
+    delete_feeding_log,
     delete_food,
+    delete_food_analysis,
+    delete_weight_log,
     get_food,
     get_food_analysis,
+    get_patient_by_id,
     get_pending_review_for_plan,
     get_pending_review_for_recipe,
+    get_plan_by_id,
+    get_plan_items_with_foods,
     get_plan_reviews,
     get_profile,
+    get_profile_by_patient_id,
+    get_recipe_by_id,
+    get_recipe_items_with_ingredients,
     get_recipe_reviews,
+    get_review_by_id,
     list_feeding_logs,
     list_food_analyses,
     list_foods,
     list_ingredients,
     list_pending_reviews,
+    list_reviews_for_plan,
+    list_reviews_for_recipe,
     list_weight_logs,
     patch_profile,
     preview_energy,
@@ -107,8 +127,16 @@ from app.nutrition.schemas import (
     RecipeList,
     RecipePatch,
     RecipeRead,
+    ReviewContextPatientRead,
+    ReviewContextPlanItemRead,
+    ReviewContextPlanRead,
+    ReviewContextProfileRead,
+    ReviewContextRead,
+    ReviewContextRecipeItemRead,
+    ReviewContextRecipeRead,
     ReviewCreate,
     ReviewDecision,
+    ReviewHistoryItemRead,
     ReviewList,
     ReviewRead,
     VetReportRead,
@@ -123,7 +151,7 @@ from app.nutrition.service import (
     get_plan_items,
     list_plans,
 )
-from app.nutrition.storage import ImageValidationError, store_image
+from app.nutrition.storage import ImageValidationError, delete_image, store_image
 from app.settings import get_app_settings
 
 router = APIRouter(prefix="/v1/nutrition", tags=["nutrition"])
@@ -291,6 +319,134 @@ def _recipe_read(recipe: Recipe, items: Sequence[RecipeItem]) -> RecipeRead:
         created_at=recipe.created_at,
         updated_at=recipe.updated_at,
         items=[RecipeItemRead.model_validate(item) for item in items],
+    )
+
+
+def _review_context_patient(patient: Patient) -> ReviewContextPatientRead:
+    """Собрать карточку питомца для контекста ревью без контактов владельца."""
+    return ReviewContextPatientRead(
+        id=patient.id,
+        name=patient.name,
+        species=patient.species,  # type: ignore[arg-type]
+        breed=patient.breed,
+        birth_date=patient.birth_date,
+        weight=float(patient.weight) if patient.weight is not None else None,
+        known_allergies=patient.known_allergies,
+        chronic_conditions=patient.chronic_conditions,
+    )
+
+
+def _review_context_profile(profile: NutritionProfile) -> ReviewContextProfileRead:
+    """Собрать профиль питания питомца для контекста ревью."""
+    return ReviewContextProfileRead(
+        neutered=profile.neutered,
+        activity_level=profile.activity_level,  # type: ignore[arg-type]
+        bcs=profile.bcs,
+        mcs=profile.mcs,
+        target_weight_kg=(
+            float(profile.target_weight_kg)
+            if profile.target_weight_kg is not None
+            else None
+        ),
+        diet_type=profile.diet_type,  # type: ignore[arg-type]
+        food_allergies=profile.food_allergies,
+        medical_conditions=list(profile.medical_conditions or []),
+        notes=profile.notes,
+        current_food_id=profile.current_food_id,
+    )
+
+
+def _review_context_plan(
+    plan: FeedingPlan,
+    items: Sequence[tuple[FeedingPlanItem, Food]],
+) -> ReviewContextPlanRead:
+    """Собрать план с позициями и названиями кормов для контекста ревью."""
+    return ReviewContextPlanRead(
+        id=plan.id,
+        patient_id=plan.patient_id,
+        version=plan.version,
+        status=plan.status,  # type: ignore[arg-type]
+        rer_kcal=float(plan.rer_kcal),
+        mer_kcal=float(plan.mer_kcal),
+        mer_factor=float(plan.mer_factor),
+        kcal_target_min=float(plan.kcal_target_min),
+        kcal_target_max=float(plan.kcal_target_max),
+        water_ml_min=float(plan.water_ml_min),
+        water_ml_max=float(plan.water_ml_max),
+        bcs=plan.bcs,
+        target_weight_kg=(
+            float(plan.target_weight_kg)
+            if plan.target_weight_kg is not None
+            else None
+        ),
+        vet_review_required=plan.vet_review_required,
+        safety_flags=list(plan.safety_flags or []),
+        explanation=plan.explanation,
+        sources=list(plan.sources or []),
+        rules_version=plan.rules_version,
+        created_at=plan.created_at,
+        valid_until=plan.valid_until,
+        items=[
+            ReviewContextPlanItemRead(
+                food_id=item.food_id,
+                food_brand=food.brand,
+                food_name=food.product_name,
+                role=item.role,  # type: ignore[arg-type]
+                grams_per_day=float(item.grams_per_day),
+                kcal_per_day=float(item.kcal_per_day),
+                meals_per_day=item.meals_per_day,
+                schedule=list(item.schedule or []),
+                notes=item.notes,
+            )
+            for item, food in items
+        ],
+    )
+
+
+def _review_context_recipe(
+    recipe: Recipe,
+    items: Sequence[tuple[RecipeItem, Ingredient]],
+) -> ReviewContextRecipeRead:
+    """Собрать рецепт с позициями и ингредиентами для контекста ревью."""
+    return ReviewContextRecipeRead(
+        id=recipe.id,
+        patient_id=recipe.patient_id,
+        name=recipe.name,
+        status=recipe.status,  # type: ignore[arg-type]
+        is_active=recipe.is_active,
+        total_kcal=float(recipe.total_kcal),
+        total_grams=float(recipe.total_grams),
+        nutrients=dict(recipe.nutrients or {}),
+        adequacy=dict(recipe.adequacy or {}),
+        kcal_per_day=(
+            float(recipe.kcal_per_day)
+            if recipe.kcal_per_day is not None
+            else None
+        ),
+        grams_per_day=(
+            float(recipe.grams_per_day)
+            if recipe.grams_per_day is not None
+            else None
+        ),
+        meals_per_day=recipe.meals_per_day,
+        cooking_loss=float(recipe.cooking_loss),
+        rules_version=recipe.rules_version,
+        reviewer_id=recipe.reviewer_id,
+        reviewed_at=recipe.reviewed_at,
+        review_comment=recipe.review_comment,
+        created_at=recipe.created_at,
+        updated_at=recipe.updated_at,
+        items=[
+            ReviewContextRecipeItemRead(
+                ingredient_id=item.ingredient_id,
+                ingredient_name_ru=ingredient.name_ru,
+                ingredient_name_en=ingredient.name_en,
+                grams=float(item.grams),
+                state=item.state,  # type: ignore[arg-type]
+                note=item.note,
+            )
+            for item, ingredient in items
+        ],
     )
 
 
@@ -731,6 +887,48 @@ async def read_food_analysis_endpoint(
         result = FoodAnalysisRead.model_validate(analysis)
 
     return result
+
+
+@router.delete(
+    "/analyses/{analysis_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_food_analysis_endpoint(
+    analysis_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> Response:
+    """Удалить анализ этикетки и его приватный файл (чужой id — ``404``)."""
+    async with database.session() as session:
+        analysis = await get_food_analysis(session, current_user.id, analysis_id)
+        if analysis is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=_ANALYSIS_NOT_FOUND,
+            )
+        image_path = analysis.image_path
+        deleted = await delete_food_analysis(session, current_user.id, analysis_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=_ANALYSIS_NOT_FOUND,
+        )
+
+    if image_path is not None:
+        settings = get_app_settings()
+        if not delete_image(image_path, upload_dir=settings.nutrition_upload_dir):
+            logger.warning(
+                "Nutrition: не удалось удалить файл анализа {} (возможно, отсутствует)",
+                analysis_id,
+            )
+
+    logger.info(
+        "Nutrition: пользователь {} удалил анализ {}",
+        current_user.id,
+        analysis_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
@@ -1443,6 +1641,89 @@ async def decide_review_endpoint(
     return result
 
 
+@router.get(
+    "/reviews/{review_id}/context",
+    response_model=ReviewContextRead,
+)
+async def read_review_context_endpoint(
+    review_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> ReviewContextRead:
+    """Полный контекст ревью (питомец, профиль, план или рецепт, история).
+
+    Доступен только роли ревьюера и не ограничен владельцем заявки: решение
+    принимает нутрициолог. Контакты и email владельца не раскрываются.
+    """
+    if not current_user.is_nutrition_reviewer:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=_REVIEWER_REQUIRED,
+        )
+
+    async with database.session() as session:
+        review = await get_review_by_id(session, review_id)
+        if review is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=_REVIEW_NOT_FOUND,
+            )
+
+        if review.plan_id is not None:
+            history_rows = await list_reviews_for_plan(session, review.plan_id)
+        elif review.recipe_id is not None:
+            history_rows = await list_reviews_for_recipe(session, review.recipe_id)
+        else:
+            history_rows = []
+
+        patient = await get_patient_by_id(session, review.patient_id)
+        if patient is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Питомец не найден",
+            )
+
+        profile = await get_profile_by_patient_id(session, review.patient_id)
+
+        plan_read: ReviewContextPlanRead | None = None
+        if review.plan_id is not None:
+            plan = await get_plan_by_id(session, review.plan_id)
+            if plan is not None:
+                plan_items = await get_plan_items_with_foods(session, plan.id)
+                plan_read = _review_context_plan(plan, plan_items)
+
+        recipe_read: ReviewContextRecipeRead | None = None
+        if review.recipe_id is not None:
+            recipe = await get_recipe_by_id(session, review.recipe_id)
+            if recipe is not None:
+                recipe_items = await get_recipe_items_with_ingredients(
+                    session,
+                    recipe.id,
+                )
+                recipe_read = _review_context_recipe(recipe, recipe_items)
+
+        result = ReviewContextRead(
+            review=ReviewRead.model_validate(review),
+            history=[
+                ReviewHistoryItemRead.model_validate(item)
+                for item in history_rows
+            ],
+            patient=_review_context_patient(patient),
+            profile=(
+                _review_context_profile(profile) if profile is not None else None
+            ),
+            plan=plan_read,
+            recipe=recipe_read,
+        )
+
+    logger.info(
+        "Nutrition: ревьюер {} открыл контекст ревью {}",
+        current_user.id,
+        review_id,
+    )
+    return result
+
+
 # --- Дневник, вес/BCS и отчёт врачу (T-211) ---------------------------------
 
 
@@ -1517,6 +1798,33 @@ async def list_feeding_logs_endpoint(
     )
 
 
+@router.delete(
+    "/logs/{log_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_feeding_log_endpoint(
+    log_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> Response:
+    """Удалить запись дневника кормления (чужой id — ``404``)."""
+    async with database.session() as session:
+        deleted = await delete_feeding_log(session, current_user.id, log_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Запись дневника не найдена",
+        )
+
+    logger.info(
+        "Nutrition: пользователь {} удалил запись дневника {}",
+        current_user.id,
+        log_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post(
     "/weights",
     response_model=WeightLogRead,
@@ -1584,6 +1892,33 @@ async def list_weight_logs_endpoint(
         limit=limit,
         offset=offset,
     )
+
+
+@router.delete(
+    "/weights/{weight_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_weight_log_endpoint(
+    weight_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> Response:
+    """Удалить измерение веса и BCS (чужой id — ``404``)."""
+    async with database.session() as session:
+        deleted = await delete_weight_log(session, current_user.id, weight_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Измерение веса не найдено",
+        )
+
+    logger.info(
+        "Nutrition: пользователь {} удалил измерение веса {}",
+        current_user.id,
+        weight_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/report/{patient_id}", response_model=VetReportRead)

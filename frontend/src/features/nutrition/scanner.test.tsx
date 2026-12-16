@@ -10,6 +10,8 @@ import type { Food, FoodAnalysis } from './types'
 import {
   ApiError,
   confirmAnalysis,
+  deleteFood,
+  deleteFoodAnalysis,
   uploadFoodPhoto,
 } from '../../lib/nutrition'
 import {
@@ -25,11 +27,13 @@ import {
   analysisNeedsReview,
   analysisToScanDraft,
   confidenceLevel,
+  deleteAnalysisAndReset,
   enqueueOfflinePhoto,
   loadOfflinePhotos,
   photoErrorKey,
   queuedPhotoToFile,
   removeOfflinePhoto,
+  scanDeleteErrorKey,
   scanDraftErrors,
   scanDraftToConfirm,
 } from './FoodScanner'
@@ -50,6 +54,7 @@ vi.mock('../../lib/nutrition', async (importOriginal) => {
     confirmAnalysis: vi.fn(),
     createFood: vi.fn(),
     deleteFood: vi.fn(),
+    deleteFoodAnalysis: vi.fn(),
     getAnalysis: vi.fn(),
     listFoods: vi.fn(),
     updateFood: vi.fn(),
@@ -494,6 +499,60 @@ describe('FoodScanner', () => {
     ])
     expect(scanDraftToConfirm(draft)).toBeNull()
   })
+
+  it('показывает удаление анализа, но блокирует его во время обработки', () => {
+    const readyHtml = render(
+      createElement(FoodScanner, {
+        patient: PATIENT,
+        online: true,
+        initialAnalysis: ANALYSIS,
+      }),
+    )
+    expect(readyHtml).toContain('Удалить анализ')
+
+    const processingHtml = render(
+      createElement(FoodScanner, {
+        patient: PATIENT,
+        online: true,
+        initialAnalysis: { ...ANALYSIS, status: 'processing' },
+      }),
+    )
+    expect(processingHtml).toContain('Удалить анализ')
+    expect(processingHtml).toMatch(
+      /<button[^>]*disabled[^>]*>.*?Удалить анализ<\/button>/s,
+    )
+  })
+
+  it('удаляет анализ через API, сбрасывает состояние и не трогает корм', async () => {
+    vi.mocked(deleteFoodAnalysis).mockClear()
+    vi.mocked(deleteFood).mockClear()
+    vi.mocked(deleteFoodAnalysis).mockResolvedValueOnce(undefined)
+    const reset = vi.fn()
+
+    await deleteAnalysisAndReset(ANALYSIS.id, reset)
+
+    expect(deleteFoodAnalysis).toHaveBeenCalledWith(ANALYSIS.id)
+    expect(reset).toHaveBeenCalledTimes(1)
+    expect(deleteFood).not.toHaveBeenCalled()
+  })
+
+  it('показывает понятную ошибку удаления анализа', async () => {
+    const reset = vi.fn()
+    const error = new ApiError(404, 'not_found', 'not_found')
+    vi.mocked(deleteFoodAnalysis).mockRejectedValueOnce(error)
+
+    await expect(
+      deleteAnalysisAndReset(ANALYSIS.id, reset),
+    ).rejects.toBe(error)
+
+    expect(reset).not.toHaveBeenCalled()
+    const key = scanDeleteErrorKey(error)
+    expect(key).toBe('nutrition.scan.deleteErrorNotFound')
+    expect(i18n.t(key)).toContain('удалён')
+    expect(scanDeleteErrorKey(new Error('network'))).toBe(
+      'nutrition.scan.deleteError',
+    )
+  })
 })
 
 describe('FoodLibrary', () => {
@@ -678,6 +737,7 @@ describe('переводы сканера и кормов', () => {
     )
     expect(translationKeys(ru.nutrition.scan)).toContain('confidence.high')
     expect(translationKeys(ru.nutrition.scan)).toContain('errors.imageTooLarge')
+    expect(translationKeys(ru.nutrition.scan)).toContain('deleteNotice')
     expect(translationKeys(ru.nutrition.food)).toContain('sources.label_photo')
     expect(translationKeys(ru.nutrition.food)).toContain(
       'evaluation.disclaimer',

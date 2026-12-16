@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.database import get_patient, get_user_by_id
+from app.database import Patient, get_patient, get_user_by_id
 from app.nutrition.energy import (
     EnergyTarget,
     NutritionProfileInput,
@@ -995,6 +995,120 @@ async def get_recipe_reviews(
     return list(result.scalars().all())
 
 
+# --- Контекст ревью для ревьюера (U-06) ------------------------------------
+#
+# Функции ниже намеренно не ограничены владельцем: доступ к ним проверяет
+# API по роли ``is_nutrition_reviewer``. Использовать только из эндпоинта
+# контекста ревью.
+
+
+async def get_review_by_id(
+    session: AsyncSession,
+    review_id: int,
+) -> NutritionReview | None:
+    """Найти ревью по id без owner-скоупа (только для ревьюера)."""
+    result = await session.execute(
+        select(NutritionReview).where(NutritionReview.id == review_id)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_patient_by_id(
+    session: AsyncSession,
+    patient_id: int,
+) -> Patient | None:
+    """Найти карточку питомца по id без owner-скоупа (только для ревьюера)."""
+    result = await session.execute(select(Patient).where(Patient.id == patient_id))
+    return result.scalar_one_or_none()
+
+
+async def get_profile_by_patient_id(
+    session: AsyncSession,
+    patient_id: int,
+) -> NutritionProfile | None:
+    """Профиль питания питомца без owner-скоупа (только для ревьюера)."""
+    result = await session.execute(
+        select(NutritionProfile).where(NutritionProfile.patient_id == patient_id)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_plan_by_id(
+    session: AsyncSession,
+    plan_id: int,
+) -> FeedingPlan | None:
+    """Найти план по id без owner-скоупа (только для ревьюера)."""
+    result = await session.execute(
+        select(FeedingPlan).where(FeedingPlan.id == plan_id)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_recipe_by_id(
+    session: AsyncSession,
+    recipe_id: int,
+) -> Recipe | None:
+    """Найти рецепт по id без owner-скоупа (только для ревьюера)."""
+    result = await session.execute(select(Recipe).where(Recipe.id == recipe_id))
+    return result.scalar_one_or_none()
+
+
+async def get_plan_items_with_foods(
+    session: AsyncSession,
+    plan_id: int,
+) -> list[tuple[FeedingPlanItem, Food]]:
+    """Позиции плана с кормами одним JOIN-запросом (без N+1)."""
+    result = await session.execute(
+        select(FeedingPlanItem, Food)
+        .join(Food, Food.id == FeedingPlanItem.food_id)
+        .where(FeedingPlanItem.plan_id == plan_id)
+        .order_by(FeedingPlanItem.id)
+    )
+    rows = result.all()
+    return [(row[0], row[1]) for row in rows]
+
+
+async def get_recipe_items_with_ingredients(
+    session: AsyncSession,
+    recipe_id: int,
+) -> list[tuple[RecipeItem, Ingredient]]:
+    """Позиции рецепта с ингредиентами одним JOIN-запросом (без N+1)."""
+    result = await session.execute(
+        select(RecipeItem, Ingredient)
+        .join(Ingredient, Ingredient.id == RecipeItem.ingredient_id)
+        .where(RecipeItem.recipe_id == recipe_id)
+        .order_by(RecipeItem.id)
+    )
+    rows = result.all()
+    return [(row[0], row[1]) for row in rows]
+
+
+async def list_reviews_for_plan(
+    session: AsyncSession,
+    plan_id: int,
+) -> list[NutritionReview]:
+    """Вся история ревью плана без owner-скоупа, новые записи первыми."""
+    result = await session.execute(
+        select(NutritionReview)
+        .where(NutritionReview.plan_id == plan_id)
+        .order_by(NutritionReview.created_at.desc(), NutritionReview.id.desc())
+    )
+    return list(result.scalars().all())
+
+
+async def list_reviews_for_recipe(
+    session: AsyncSession,
+    recipe_id: int,
+) -> list[NutritionReview]:
+    """Вся история ревью рецепта без owner-скоупа, новые записи первыми."""
+    result = await session.execute(
+        select(NutritionReview)
+        .where(NutritionReview.recipe_id == recipe_id)
+        .order_by(NutritionReview.created_at.desc(), NutritionReview.id.desc())
+    )
+    return list(result.scalars().all())
+
+
 async def list_pending_reviews(
     session: AsyncSession,
     *,
@@ -1150,6 +1264,28 @@ async def get_food_analysis(
         )
     )
     return result.scalar_one_or_none()
+
+
+async def delete_food_analysis(
+    session: AsyncSession,
+    user_id: int,
+    analysis_id: int,
+) -> bool:
+    """Удалить анализ пользователя.
+
+    Связанный ``Food`` не удаляется: ``food_analyses.food_id`` объявлен с
+    ``ON DELETE SET NULL``. Файл изображения удаляет API после успешного
+    коммита.
+
+    Returns:
+        ``True``, если анализ удалён; ``False``, если не найден или чужой.
+    """
+    analysis = await get_food_analysis(session, user_id, analysis_id)
+    if analysis is None:
+        return False
+    await session.delete(analysis)
+    await session.commit()
+    return True
 
 
 async def list_food_analyses(
@@ -1383,6 +1519,30 @@ async def list_feeding_logs(
     return list(result.scalars().all()), total
 
 
+async def delete_feeding_log(
+    session: AsyncSession,
+    user_id: int,
+    log_id: int,
+) -> bool:
+    """Удалить запись дневника кормления пользователя.
+
+    Returns:
+        ``True``, если запись удалена; ``False``, если не найдена или чужая.
+    """
+    result = await session.execute(
+        select(FeedingLog).where(
+            FeedingLog.id == log_id,
+            FeedingLog.user_id == user_id,
+        )
+    )
+    log = result.scalar_one_or_none()
+    if log is None:
+        return False
+    await session.delete(log)
+    await session.commit()
+    return True
+
+
 async def create_weight_log(
     session: AsyncSession,
     user_id: int,
@@ -1408,6 +1568,30 @@ async def create_weight_log(
     await session.commit()
     await session.refresh(log)
     return log
+
+
+async def delete_weight_log(
+    session: AsyncSession,
+    user_id: int,
+    weight_id: int,
+) -> bool:
+    """Удалить измерение веса пользователя.
+
+    Returns:
+        ``True``, если измерение удалено; ``False``, если не найдено или чужое.
+    """
+    result = await session.execute(
+        select(WeightLog).where(
+            WeightLog.id == weight_id,
+            WeightLog.user_id == user_id,
+        )
+    )
+    log = result.scalar_one_or_none()
+    if log is None:
+        return False
+    await session.delete(log)
+    await session.commit()
+    return True
 
 
 async def list_weight_logs(

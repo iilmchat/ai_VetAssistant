@@ -37,6 +37,7 @@ import type {
   RecipeCreate,
   RecipeList,
   RecipePatch,
+  ReviewContext,
   ReviewDecision,
   ReviewList,
   VetReport,
@@ -571,6 +572,17 @@ export function confirmAnalysis(
   )
 }
 
+/** Удалить анализ этикетки и его приватный файл (созданный корм остаётся). */
+export function deleteFoodAnalysis(
+  analysisId: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  return nutritionFetch<void>(
+    `/v1/nutrition/analyses/${analysisId}`,
+    jsonOptions('DELETE', undefined, signal),
+  )
+}
+
 // --- Планы кормления --------------------------------------------------------
 
 export function createPlan(
@@ -756,6 +768,17 @@ export function decideReview(
   )
 }
 
+/** Полный контекст ревью для ветеринара-нутрициолога (без email владельца). */
+export function getReviewContext(
+  reviewId: number,
+  signal?: AbortSignal,
+): Promise<ReviewContext> {
+  return nutritionFetch<ReviewContext>(
+    `/v1/nutrition/reviews/${reviewId}/context`,
+    signal !== undefined ? { signal } : {},
+  )
+}
+
 // --- Дневник кормления, вес/BCS и отчёт врачу (T-211) ----------------------
 
 /** Добавить запись дневника; калории считает сервер по калорийности корма. */
@@ -786,6 +809,17 @@ export function listFeedingLogs(
   })
 }
 
+/** Удалить запись дневника кормления (чужая запись — 404). */
+export function deleteFeedingLog(
+  logId: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  return nutritionFetch<void>(
+    `/v1/nutrition/logs/${logId}`,
+    jsonOptions('DELETE', undefined, signal),
+  )
+}
+
 /** Добавить измерение веса и BCS. */
 export function createWeight(
   payload: WeightLogCreate,
@@ -812,6 +846,17 @@ export function listWeights(
   return nutritionFetch<WeightLogList>(`/v1/nutrition/weights${query}`, {
     ...(params.signal !== undefined ? { signal: params.signal } : {}),
   })
+}
+
+/** Удалить измерение веса и BCS (чужое измерение — 404). */
+export function deleteWeightLog(
+  weightId: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  return nutritionFetch<void>(
+    `/v1/nutrition/weights/${weightId}`,
+    jsonOptions('DELETE', undefined, signal),
+  )
 }
 
 /** Markdown-отчёт для ветеринарного врача по питомцу. */

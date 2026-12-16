@@ -373,6 +373,124 @@ export interface ReviewList {
   total: number
 }
 
+/** Краткая запись истории ревью в контексте ревьюера. */
+export interface ReviewHistoryItem {
+  id: number
+  status: ReviewStatus
+  comment: string | null
+  reviewer_id: number | null
+  created_at: string
+  resolved_at: string | null
+}
+
+/** Карточка питомца в контексте ревью (без контактов владельца). */
+export interface ReviewContextPatient {
+  id: number
+  name: string
+  species: Species
+  breed: string | null
+  birth_date: string | null
+  weight: number | null
+  known_allergies: string | null
+  chronic_conditions: string | null
+}
+
+/** Профиль питания питомца в контексте ревью. */
+export interface ReviewContextProfile {
+  neutered: boolean
+  activity_level: ActivityLevel
+  bcs: number | null
+  mcs: number | null
+  target_weight_kg: number | null
+  diet_type: DietType
+  food_allergies: string | null
+  medical_conditions: string[]
+  notes: string | null
+  current_food_id: number | null
+}
+
+/** Позиция плана с названием корма в контексте ревью. */
+export interface ReviewContextPlanItem {
+  food_id: number
+  food_brand: string
+  food_name: string
+  role: PlanRole
+  grams_per_day: number
+  kcal_per_day: number
+  meals_per_day: number
+  schedule: string[]
+  notes: string | null
+}
+
+/** План кормления в контексте ревью. */
+export interface ReviewContextPlan {
+  id: number
+  patient_id: number
+  version: number
+  status: PlanStatus
+  rer_kcal: number
+  mer_kcal: number
+  mer_factor: number
+  kcal_target_min: number
+  kcal_target_max: number
+  water_ml_min: number
+  water_ml_max: number
+  bcs: number | null
+  target_weight_kg: number | null
+  vet_review_required: boolean
+  safety_flags: string[]
+  explanation: string
+  sources: string[]
+  rules_version: string | null
+  created_at: string
+  valid_until: string | null
+  items: ReviewContextPlanItem[]
+}
+
+/** Позиция рецепта с названием ингредиента для контекста ревью. */
+export interface ReviewContextRecipeItem {
+  ingredient_id: number
+  ingredient_name_ru: string
+  ingredient_name_en: string
+  grams: number
+  state: RecipeItemState
+  note: string | null
+}
+
+/** Домашний рацион в контексте ревью. */
+export interface ReviewContextRecipe {
+  id: number
+  patient_id: number
+  name: string
+  status: RecipeStatus
+  is_active: boolean
+  total_kcal: number
+  total_grams: number
+  nutrients: RecipeNutrients
+  adequacy: RecipeAdequacy
+  kcal_per_day: number | null
+  grams_per_day: number | null
+  meals_per_day: number
+  cooking_loss: number
+  rules_version: string | null
+  reviewer_id: number | null
+  reviewed_at: string | null
+  review_comment: string | null
+  created_at: string
+  updated_at: string
+  items: ReviewContextRecipeItem[]
+}
+
+/** Полный контекст ревью для ветеринара-нутрициолога. */
+export interface ReviewContext {
+  review: NutritionReview
+  history: ReviewHistoryItem[]
+  patient: ReviewContextPatient
+  profile: ReviewContextProfile | null
+  plan: ReviewContextPlan | null
+  recipe: ReviewContextRecipe | null
+}
+
 /** Единый формат ошибки API питания. */
 export interface NutritionError {
   status: number

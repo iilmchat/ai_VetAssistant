@@ -350,9 +350,100 @@
         "limit": "Limit {{hours}} h"
       },
       "actions": {
+        "details": "Details",
         "approve": "Approve",
         "changes": "Request changes",
         "reject": "Reject"
+      },
+      "context": {
+        "title": "Review context",
+        "loading": "Loading the review context…",
+        "close": "Close",
+        "notSet": "—",
+        "patient": {
+          "title": "Patient",
+          "name": "Name",
+          "species": "Species",
+          "breed": "Breed",
+          "birthDate": "Date of birth",
+          "age": "Age",
+          "ageYears": "{{years}} y",
+          "weight": "Weight",
+          "weightValue": "{{weight}} kg",
+          "allergies": "Allergies",
+          "chronic": "Chronic conditions"
+        },
+        "profile": {
+          "title": "Nutrition profile",
+          "bcs": "BCS",
+          "mcs": "MCS",
+          "neutered": "Neutered",
+          "yes": "Yes",
+          "no": "No",
+          "activity": "Activity",
+          "dietType": "Diet type",
+          "targetWeight": "Target weight",
+          "targetWeightValue": "{{weight}} kg",
+          "conditions": "Conditions",
+          "foodAllergies": "Food allergies",
+          "currentFood": "Current food",
+          "currentFoodValue": "Food #{{id}}",
+          "notes": "Notes"
+        },
+        "plan": {
+          "title": "Feeding plan",
+          "version": "Version {{version}}",
+          "rer": "RER",
+          "mer": "MER",
+          "kcal": "Kcal per day",
+          "range": "{{min}}–{{max}}",
+          "water": "Water per day",
+          "vetReview": "Vet review required",
+          "rules": "Rules version",
+          "flags": "Safety flags",
+          "explanation": "Explanation",
+          "sources": "Sources",
+          "items": "Items",
+          "noItems": "No plan items.",
+          "itemRole": "Role",
+          "itemGrams": "Grams per day",
+          "itemKcal": "Kcal per day",
+          "itemMeals": "Meals per day",
+          "itemSchedule": "Schedule",
+          "itemNotes": "Notes"
+        },
+        "roles": {
+          "main": "Main",
+          "treat": "Treat",
+          "supplement": "Supplement"
+        },
+        "recipe": {
+          "title": "Home diet",
+          "active": "Active",
+          "kcal": "Kcal",
+          "grams": "Grams",
+          "meals": "Meals per day",
+          "kcalPerDay": "Kcal per day",
+          "gramsPerDay": "Grams per day",
+          "rules": "Rules version",
+          "nutrients": "Nutrients",
+          "adequacy": "Nutritional adequacy",
+          "incomplete": "Ingredient data is incomplete.",
+          "noFindings": "No adequacy findings.",
+          "items": "Ingredients",
+          "noItems": "No ingredients.",
+          "itemGrams": "Grams",
+          "itemState": "State",
+          "itemNote": "Note"
+        },
+        "history": {
+          "title": "Review history",
+          "empty": "No review history yet.",
+          "created": "Created",
+          "resolved": "Decision",
+          "reviewer": "Reviewer #{{id}}",
+          "noComment": "No comment"
+        }
       },
       "decide": {
         "approveTitle": "Approve the plan or recipe?",
@@ -651,6 +742,16 @@
         "species_unknown": "The animal species was not recognised.",
         "kcal_out_of_range": "Calorie content is outside the usual 2000–6000 kcal/kg range."
       },
+      "delete": "Delete analysis",
+      "deleteConfirm": "Delete the analysis and photo? The created food stays in the library.",
+      "deleteYes": "Yes, delete",
+      "deleteNo": "No",
+      "deleteDeleting": "Deleting…",
+      "deleteNoticeTitle": "Analysis deleted",
+      "deleteNotice": "The analysis and photo were deleted. The created food remains in the library.",
+      "deleteError": "Could not delete the analysis. Try again.",
+      "deleteErrorNotFound": "The analysis was already deleted or is unavailable.",
+      "deleteErrorForbidden": "You do not have permission to delete the analysis.",
       "errors": {
         "title": "Could not process the photo",
         "imageTooLarge": "The file is larger than 8 MB. Reduce it or retake the photo.",
@@ -785,9 +886,35 @@
       "changesRequested": "Changes requested",
       "rejected": "Rejected",
       "submit": "Submit for review",
+      "submitting": "Submitting…",
+      "notSubmitted": "Not submitted",
+      "awaitingSubmit": "The plan requires clinical review. Send it to a veterinary nutritionist.",
+      "date": "Date: {{date}}",
+      "noComment": "No reviewer comment yet.",
+      "refresh": "Refresh",
+      "submittedTitle": "Plan submitted for review",
+      "submittedBody": "A nutritionist will review the plan and leave a comment. Activation becomes available after approval.",
+      "errorTitle": "Could not submit the plan for review",
+      "activationBlockedHint": "Activation is unavailable until clinical review approves the plan.",
+      "errors": {
+        "forbidden": "You do not have permission to submit the plan for review.",
+        "conflict": "The plan is already under review or its status does not allow submission. Refresh the data.",
+        "notFound": "The plan was not found or is unavailable. Refresh the data.",
+        "generic": "Could not submit the plan for review. Please try again."
+      },
       "queue": "Review queue",
       "comment": "Comment",
       "decide": "Save decision"
+    },
+    "activeRecipe": {
+      "title": "Active home diet",
+      "kind": "Home diet",
+      "kcalPerDay": "kcal per day",
+      "gramsPerDay": "g per day",
+      "mealsPerDay": "meals per day",
+      "activationAllowed": "Activation allowed",
+      "activationBlocked": "Activation unavailable: adequacy has warnings.",
+      "openRecipes": "Open recipes"
     },
     "recipes": {
       "title": "Recipes",
@@ -937,6 +1064,24 @@
         "duplicateIngredient": "This ingredient is already added.",
         "ingredientNotFound": "Ingredient not found. Refresh the search."
       }
+    },
+    "delete": {
+      "action": "Delete",
+      "confirmPrompt": "Delete?",
+      "yes": "Yes",
+      "no": "No",
+      "deleting": "Deleting…",
+      "logAria": "Delete feeding entry",
+      "weightAria": "Delete weight measurement",
+      "logDeletedTitle": "Entry deleted",
+      "logDeleted": "The feeding entry was deleted and calories recalculated.",
+      "weightDeletedTitle": "Measurement deleted",
+      "weightDeleted": "The weight measurement was deleted and the chart updated.",
+      "logError": "Could not delete the feeding entry.",
+      "weightError": "Could not delete the weight measurement.",
+      "notFound": "The entry was already deleted or is unavailable.",
+      "forbidden": "You do not have permission to delete this entry.",
+      "network": "No connection to the server. Check your network."
     },
     "diary": {
       "title": "Feeding diary",
@@ -1143,7 +1288,8 @@
       "warningHint": "Review the plan with a veterinarian, especially with a medical condition.",
       "activated": "Plan is active",
       "activating": "Activating…",
-      "askChat": "Ask in chat"
+      "askChat": "Ask in chat",
+      "bothDiets": "The pet has both a feeding plan and a home diet — they are shown separately."
     },
     "wizard": {
       "title": "Plan wizard",

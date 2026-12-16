@@ -18,15 +18,19 @@ import {
   Diary,
   compareKcalToPlan,
   dailyKcalTotals,
+  deleteEntryErrorKey,
+  deleteFeedingLogEntry,
   diaryErrorKey,
   feedingFormErrors,
   groupFeedingLogs,
 } from './Diary'
 import {
   WeightChart,
+  deleteWeightEntry,
   weightChartGeometry,
   weightFormErrors,
 } from './WeightChart'
+import { deleteFeedingLog, deleteWeightLog } from '../../lib/nutrition'
 import { VetReport, buildReportFile } from './VetReport'
 import { NutritionPage } from './NutritionPage'
 
@@ -37,6 +41,8 @@ vi.mock('../../lib/nutrition', async (importOriginal) => {
     ...actual,
     createFeedingLog: vi.fn(),
     createWeight: vi.fn(),
+    deleteFeedingLog: vi.fn(),
+    deleteWeightLog: vi.fn(),
     getProfile: vi.fn(),
     getVetReport: vi.fn(),
     listFeedingLogs: vi.fn(),
@@ -309,6 +315,45 @@ describe('дневник кормления', () => {
     expect(loadingHtml).toContain('animate-pulse')
   })
 
+  it('показывает кнопку удаления у каждой записи кормления', () => {
+    const html = render(
+      createElement(Diary, {
+        patient: PATIENT,
+        online: true,
+        plan: PLAN,
+        foods: [FOOD],
+        logs: LOGS,
+      }),
+    )
+
+    expect(html.match(/aria-label="Удалить запись кормления"/g)).toHaveLength(3)
+  })
+
+  it('удаляет запись через API и возвращает обновлённое состояние', async () => {
+    vi.mocked(deleteFeedingLog).mockClear()
+    vi.mocked(deleteFeedingLog).mockResolvedValueOnce(undefined)
+
+    const next = await deleteFeedingLogEntry(2, LOGS)
+
+    expect(deleteFeedingLog).toHaveBeenCalledWith(2)
+    expect(next.map((log) => log.id)).toEqual([1, 3])
+    expect(dailyKcalTotals(next)).toEqual(dailyKcalTotals([LOGS[0]!, LOGS[2]!]))
+    expect(dailyKcalTotals(next)[0]?.kcal).toBeCloseTo(315, 5)
+  })
+
+  it('объясняет ошибки удаления записи и веса', () => {
+    expect(deleteEntryErrorKey({ code: 'not_found' }, 'logError')).toBe(
+      'nutrition.delete.notFound',
+    )
+    expect(deleteEntryErrorKey({ code: 'forbidden' }, 'weightError')).toBe(
+      'nutrition.delete.forbidden',
+    )
+    expect(deleteEntryErrorKey(new Error('boom'), 'logError')).toBe(
+      'nutrition.delete.logError',
+    )
+    expect(i18n.t('nutrition.delete.logError')).toContain('удалить')
+  })
+
   it('валидирует граммы и объясняет food_missing_calories', () => {
     const empty = feedingFormErrors({
       foodId: '',
@@ -381,6 +426,32 @@ describe('вес и BCS', () => {
     expect(html).toContain('Цель 22 кг')
     expect(html).toContain('BCS 4 из 9')
     expect(html).toContain('Идеальный')
+  })
+
+  it('показывает кнопку удаления у каждого измерения и пересчитывает график', async () => {
+    const html = render(
+      createElement(WeightChart, {
+        patient: PATIENT,
+        online: true,
+        profile: PROFILE,
+        weights: WEIGHTS,
+      }),
+    )
+    expect(html.match(/aria-label="Удалить измерение веса"/g)).toHaveLength(3)
+
+    vi.mocked(deleteWeightLog).mockClear()
+    vi.mocked(deleteWeightLog).mockResolvedValueOnce(undefined)
+
+    const next = await deleteWeightEntry(2, WEIGHTS)
+
+    expect(deleteWeightLog).toHaveBeenCalledWith(2)
+    expect(next.map((item) => item.id)).toEqual([1, 3])
+    const chart = weightChartGeometry(next, 22)
+    expect(chart.points).toHaveLength(2)
+    expect(chart.points.map((point) => point.date)).toEqual([
+      '2026-11-10T09:00:00Z',
+      '2026-12-08T09:00:00Z',
+    ])
   })
 
   it('валидирует вес и BCS', () => {
@@ -469,8 +540,8 @@ describe('таб «Дневник»', () => {
 })
 
 describe('переводы дневника', () => {
-  it('наборы ключей diary/weight/report совпадают в ru и en', () => {
-    for (const section of ['diary', 'weight', 'report'] as const) {
+  it('наборы ключей diary/weight/report/delete совпадают в ru и en', () => {
+    for (const section of ['diary', 'weight', 'report', 'delete'] as const) {
       expect(translationKeys(ru.nutrition[section])).toEqual(
         translationKeys(en.nutrition[section]),
       )
@@ -481,6 +552,7 @@ describe('переводы дневника', () => {
     )
     expect(translationKeys(ru.nutrition.weight)).toContain('chart.target')
     expect(translationKeys(ru.nutrition.report)).toContain('download')
+    expect(translationKeys(ru.nutrition.delete)).toContain('logAria')
   })
 
   it('интерполирует ккал, граммы и дату', () => {

@@ -157,3 +157,49 @@ T-216 и здесь не реализован.
 ```
 
 Тесты не используют сеть: только локальные фикстуры и SQLite.
+
+## 9. ODbL-экспорт (D-14)
+
+**Зачем.** Если адаптированная база каталога (производная от OPFF)
+публично используется, ODbL 1.0 требует share-alike: пользователям нужно
+предоставить доступ к этой базе под ODbL с атрибуцией. Скрипт
+`scripts/export_open_catalog.py` формирует такую выгрузку только из
+каталожных записей (`foods.user_id IS NULL`, `source IN
+('open_pet_food_facts', 'catalog')`); пользовательские, ручные
+(`manual`/`label_photo`/`curated`) корма и содержимое этикеток в неё не
+попадают.
+
+**Команда:**
+
+```powershell
+# Посчитать количество записей без записи файлов
+.venv\Scripts\python.exe scripts/export_open_catalog.py --dry-run `
+    --report data/nutrition_imports/open_catalog_dry_run.json
+
+# Выгрузить JSONL и рядом <output>.meta.json
+.venv\Scripts\python.exe scripts/export_open_catalog.py `
+    --output data/nutrition_imports/open_catalog.jsonl
+
+# Или CSV с теми же колонками (JSON-поля сериализуются JSON-строкой)
+.venv\Scripts\python.exe scripts/export_open_catalog.py --format csv `
+    --output data/nutrition_imports/open_catalog.csv `
+    --report data/nutrition_imports/open_catalog_report.json
+```
+
+**Что внутри:**
+
+- строка выгрузки: `source`, `source_id`, `brand`, `product_name`,
+  `species`, `life_stage`, `form`, `is_complete`, `guaranteed_analysis`,
+  `kcal_me_per_kg`, `ingredients`, `aafco_statement`, `source_url`,
+  `license`, `last_verified_at`, `confidence`, а также `_attribution`
+  (текст атрибуции OPFF);
+- рядом с файлом — `<output>.meta.json`: `license` (`ODbL-1.0`),
+  `license_url`, `attribution_text`, `generated_at` (UTC), `count`,
+  `sources`;
+- `--limit N` ограничивает число записей, `--dry-run` только считает,
+  `--report PATH` пишет JSON-отчёт о запуске без содержимого строк.
+
+**Важно:** выгрузка — техническая заготовка для исполнения ODbL. Схему
+публикации (где и как публикуется адаптированная база, формулировки
+атрибуции, сроки обновления экспорта) необходимо согласовать с юристом до
+production (D-03/D-14, `NUTRITION_DATA_TODO.md` §2.4 и §11).
