@@ -234,12 +234,19 @@ export function PlanStepResult({
             </h3>
 
             {previewLoading ? (
-              <div className="mt-3 flex items-center gap-2 text-[11.5px] text-ink-muted">
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-3 flex items-center gap-2 text-[11.5px] text-ink-muted"
+              >
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t('nutrition.wizard.previewing')}
               </div>
             ) : previewError ? (
-              <p className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[11.5px] leading-4 text-danger">
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[11.5px] leading-4 text-danger"
+              >
                 {previewError}
               </p>
             ) : preview ? (
@@ -302,11 +309,12 @@ export function PlanStepResult({
                 {t('nutrition.stepResult.noFoods')}
               </p>
             ) : (
-              <label className="mt-3 block">
+              <label htmlFor="nutrition-result-food" className="mt-3 block">
                 <span className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">
                   {t('nutrition.plan.foodLabel')}
                 </span>
                 <select
+                  id="nutrition-result-food"
                   value={form.foodId ?? ''}
                   onChange={(event) =>
                     onFoodChange(

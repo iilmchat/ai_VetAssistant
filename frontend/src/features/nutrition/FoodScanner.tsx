@@ -1059,6 +1059,16 @@ export function FoodScanner({
   const fieldLabel = 'text-[9.5px] uppercase tracking-wide text-ink-muted'
   const inputClass =
     'mt-1 min-h-11 w-full rounded-xl border border-line bg-tint px-2.5 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-emerald-500/40'
+  const draftErrorsId = 'scan-draft-errors'
+  const describedBy = draftErrors.length > 0 ? draftErrorsId : undefined
+  const brandError = draftErrors.includes('nutrition.scan.errors.brandRequired')
+  const productNameError = draftErrors.includes(
+    'nutrition.scan.errors.productNameRequired',
+  )
+  const numberError =
+    draftErrors.includes('nutrition.scan.errors.numberInvalid') ||
+    draftErrors.includes('nutrition.scan.errors.gaRange') ||
+    draftErrors.includes('nutrition.scan.errors.kcalRange')
 
   function confidenceBadge(field: ScanField) {
     const level = confidenceLevel(analysisFieldConfidence(analysis, field))
@@ -1112,7 +1122,7 @@ export function FoodScanner({
                     void handleDeleteAnalysis()
                   }}
                   disabled={deleting || polling || !online}
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
                 >
                   {deleting && <Loader2 className="h-3 w-3 animate-spin" />}
                   {deleting
@@ -1123,7 +1133,7 @@ export function FoodScanner({
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleting}
-                  className="rounded-lg border border-line px-2 py-1 text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-line px-2.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
                 >
                   {t('nutrition.scan.deleteNo')}
                 </button>
@@ -1133,7 +1143,7 @@ export function FoodScanner({
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 disabled={deleting || polling || !online}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[10.5px] font-medium text-ink-soft transition-colors hover:bg-rose-500/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line px-2.5 text-[10.5px] font-medium text-ink-soft transition-colors hover:bg-rose-500/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {t('nutrition.scan.delete')}
@@ -1326,10 +1336,14 @@ export function FoodScanner({
                     </>
                   ) : (
                     <>
-                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 text-[12px] font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-500">
+                      <label
+                        htmlFor="scan-capture-input"
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 text-[12px] font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-500"
+                      >
                         <Camera className="h-4 w-4" />
                         {t('nutrition.scan.capture')}
                         <input
+                          id="scan-capture-input"
                           type="file"
                           accept="image/*"
                           capture="environment"
@@ -1344,10 +1358,14 @@ export function FoodScanner({
                           }}
                         />
                       </label>
-                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-tint px-3.5 text-[12px] font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-500">
+                      <label
+                        htmlFor="scan-upload-input"
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-tint px-3.5 text-[12px] font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-500"
+                      >
                         <ImagePlus className="h-4 w-4" />
                         {t('nutrition.scan.upload')}
                         <input
+                          id="scan-upload-input"
                           type="file"
                           accept="image/*"
                           className="sr-only"
@@ -1418,7 +1436,7 @@ export function FoodScanner({
                     ))}
                   </div>
                   {pollingTimedOut && (
-                    <p className="mt-3 text-[11px] text-warn">
+                    <p role="alert" className="mt-3 text-[11px] text-warn">
                       {t('nutrition.scan.timeout')}
                     </p>
                   )}
@@ -1460,39 +1478,48 @@ export function FoodScanner({
 
               <section className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4">
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <label>
+                  <label htmlFor="scan-brand">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.brand')}
                     </span>
                     <input
+                      id="scan-brand"
                       type="text"
                       value={draft.brand}
                       maxLength={120}
                       aria-label={t('nutrition.food.fields.brand')}
+                      aria-invalid={brandError}
+                      aria-describedby={brandError ? describedBy : undefined}
                       onChange={(event) => updateDraft('brand', event.target.value)}
                       className={inputClass}
                     />
                   </label>
-                  <label>
+                  <label htmlFor="scan-product-name">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.productName')}
                     </span>
                     <input
+                      id="scan-product-name"
                       type="text"
                       value={draft.product_name}
                       maxLength={200}
                       aria-label={t('nutrition.food.fields.productName')}
+                      aria-invalid={productNameError}
+                      aria-describedby={
+                        productNameError ? describedBy : undefined
+                      }
                       onChange={(event) =>
                         updateDraft('product_name', event.target.value)
                       }
                       className={inputClass}
                     />
                   </label>
-                  <label>
+                  <label htmlFor="scan-species">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.species')}
                     </span>
                     <select
+                      id="scan-species"
                       value={draft.species}
                       aria-label={t('nutrition.food.fields.species')}
                       onChange={(event) =>
@@ -1507,11 +1534,12 @@ export function FoodScanner({
                       ))}
                     </select>
                   </label>
-                  <label>
+                  <label htmlFor="scan-life-stage">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.lifeStage')}
                     </span>
                     <select
+                      id="scan-life-stage"
                       value={draft.life_stage}
                       aria-label={t('nutrition.food.fields.lifeStage')}
                       onChange={(event) =>
@@ -1526,11 +1554,12 @@ export function FoodScanner({
                       ))}
                     </select>
                   </label>
-                  <label>
+                  <label htmlFor="scan-form">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.form')}
                     </span>
                     <select
+                      id="scan-form"
                       value={draft.form}
                       aria-label={t('nutrition.food.fields.form')}
                       onChange={(event) =>
@@ -1545,11 +1574,12 @@ export function FoodScanner({
                       ))}
                     </select>
                   </label>
-                  <label>
+                  <label htmlFor="scan-completeness">
                     <span className={fieldLabel}>
                       {t('nutrition.food.fields.completeness')}
                     </span>
                     <select
+                      id="scan-completeness"
                       value={draft.is_complete}
                       aria-label={t('nutrition.food.fields.completeness')}
                       onChange={(event) =>
@@ -1576,11 +1606,15 @@ export function FoodScanner({
                       key={field}
                       className="flex flex-wrap items-center gap-2 rounded-xl border border-line-soft bg-tint px-2.5 py-1.5"
                     >
-                      <span className="min-w-0 flex-1 text-[11.5px] text-ink-soft">
+                      <label
+                        htmlFor={`scan-ga-${field}`}
+                        className="min-w-0 flex-1 text-[11.5px] text-ink-soft"
+                      >
                         {t(`nutrition.food.ga.${field}`)}
-                      </span>
+                      </label>
                       {confidenceBadge(field)}
                       <input
+                        id={`scan-ga-${field}`}
                         type="number"
                         inputMode="decimal"
                         min={0}
@@ -1588,6 +1622,8 @@ export function FoodScanner({
                         step={0.1}
                         value={draft.values[field]}
                         aria-label={t(`nutrition.food.ga.${field}`)}
+                        aria-invalid={numberError}
+                        aria-describedby={numberError ? describedBy : undefined}
                         onChange={(event) => updateValue(field, event.target.value)}
                         className="min-h-11 w-24 rounded-lg border border-line bg-panel px-2 text-right text-[12px] text-ink outline-none focus:border-emerald-500/40"
                       />
@@ -1595,17 +1631,23 @@ export function FoodScanner({
                     </div>
                   ))}
                   <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line-soft bg-tint px-2.5 py-1.5">
-                    <span className="min-w-0 flex-1 text-[11.5px] text-ink-soft">
+                    <label
+                      htmlFor="scan-kcal"
+                      className="min-w-0 flex-1 text-[11.5px] text-ink-soft"
+                    >
                       {t('nutrition.food.fields.kcal')}
-                    </span>
+                    </label>
                     {confidenceBadge('kcal')}
                     <input
+                      id="scan-kcal"
                       type="number"
                       inputMode="decimal"
                       min={1}
                       step={1}
                       value={draft.values.kcal}
                       aria-label={t('nutrition.food.fields.kcal')}
+                      aria-invalid={numberError}
+                      aria-describedby={numberError ? describedBy : undefined}
                       onChange={(event) => updateValue('kcal', event.target.value)}
                       className="min-h-11 w-24 rounded-lg border border-line bg-panel px-2 text-right text-[12px] text-ink outline-none focus:border-emerald-500/40"
                     />
@@ -1615,11 +1657,12 @@ export function FoodScanner({
                   </div>
                 </div>
 
-                <label className="mt-2 block">
+                <label htmlFor="scan-ingredients" className="mt-2 block">
                   <span className={fieldLabel}>
                     {t('nutrition.food.fields.ingredients')}
                   </span>
                   <textarea
+                    id="scan-ingredients"
                     value={draft.ingredients}
                     maxLength={4000}
                     rows={3}
@@ -1630,11 +1673,12 @@ export function FoodScanner({
                     className={`${inputClass} py-2`}
                   />
                 </label>
-                <label className="mt-2 block">
+                <label htmlFor="scan-aafco" className="mt-2 block">
                   <span className={fieldLabel}>
                     {t('nutrition.food.fields.aafco')}
                   </span>
                   <textarea
+                    id="scan-aafco"
                     value={draft.aafco}
                     maxLength={1000}
                     rows={2}
@@ -1646,16 +1690,18 @@ export function FoodScanner({
               </section>
 
               {draftErrors.length > 0 && (
-                <WarningBanner
-                  variant="warning"
-                  title={t('nutrition.scan.errors.title')}
-                >
-                  <ul className="list-disc space-y-0.5 pl-4">
-                    {draftErrors.map((key) => (
-                      <li key={key}>{t(key)}</li>
-                    ))}
-                  </ul>
-                </WarningBanner>
+                <div id={draftErrorsId}>
+                  <WarningBanner
+                    variant="warning"
+                    title={t('nutrition.scan.errors.title')}
+                  >
+                    <ul className="list-disc space-y-0.5 pl-4">
+                      {draftErrors.map((key) => (
+                        <li key={key}>{t(key)}</li>
+                      ))}
+                    </ul>
+                  </WarningBanner>
+                </div>
               )}
 
               <div className="flex flex-wrap justify-between gap-2">

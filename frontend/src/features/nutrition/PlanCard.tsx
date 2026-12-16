@@ -205,7 +205,10 @@ export function PlanCard({
     canActivate ?? (plan.status === 'draft' && !plan.vet_review_required)
 
   return (
-    <article className="rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
+    <article
+      aria-label={t('nutrition.plan.title')}
+      className="rounded-2xl border border-line bg-panel/70 p-4 sm:p-5"
+    >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-[14px] font-semibold text-ink-strong">

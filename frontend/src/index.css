@@ -63,7 +63,8 @@
   --text-strong: #ffffff;
   --text-soft: #d4d4d8;
   --text-muted: #a1a1aa;
-  --text-faint: #71717a;
+  /* U-12: было #71717a — контраст на panel/app был ниже 4.5:1. */
+  --text-faint: #8a8a93;
 
   --border: rgba(255, 255, 255, 0.1);
   --border-soft: rgba(255, 255, 255, 0.07);
@@ -110,7 +111,8 @@
   --text-strong: #09090b;
   --text-soft: #3f3f46;
   --text-muted: #52525b;
-  --text-faint: #71717a;
+  /* U-12: чуть темнее, чтобы контраст на app-bg был ≥ 4.5:1. */
+  --text-faint: #5f5f69;
 
   --border: rgba(9, 9, 11, 0.12);
   --border-soft: rgba(9, 9, 11, 0.08);
@@ -179,8 +181,18 @@ button {
 
 .composer-input:focus,
 .composer-input:focus-visible {
-  outline: none;
+  outline: none !important;
   box-shadow: none;
+}
+
+/*
+ * U-12: единое видимое кольцо фокуса для клавиатуры.
+ * Селектор с `!important` перекрывает утилиту `outline-none`, которая
+ * используется в полях ввода, но не отменяет исключение `.composer-input`.
+ */
+:focus-visible {
+  outline: 2px solid var(--accent-icon) !important;
+  outline-offset: 2px !important;
 }
 
 ::selection {

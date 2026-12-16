@@ -131,7 +131,7 @@ export function RecipeAdequacy({ adequacy }: RecipeAdequacyProps) {
                     `nutrition.recipes.adequacy.severity.${finding.severity}`,
                   )}
                 </span>
-                <span className="text-[10px] opacity-80">
+                <span className="text-[10px]">
                   {t(
                     `nutrition.recipes.nutrients.${finding.nutrient}`,
                     { defaultValue: finding.nutrient },

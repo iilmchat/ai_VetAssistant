@@ -122,7 +122,7 @@ export function RecipeList({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5" aria-busy={isLoading}>
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-strong">
@@ -206,23 +206,23 @@ export function RecipeList({
                 <button
                   type="button"
                   onClick={() => setTarget({ mode: 'edit', recipe })}
-                  className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-line bg-panel/70 px-3.5 py-3 text-left transition-colors hover:bg-hover"
+                  className="flex min-h-11 w-full flex-wrap items-center gap-2 rounded-2xl border border-line bg-panel/70 px-3.5 py-3 text-left transition-colors hover:bg-hover"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                  <span className="block min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-semibold text-ink">
                       <span className="truncate">{recipe.name}</span>
                       {recipe.is_active && (
                         <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-accent">
                           {t('nutrition.recipes.active')}
                         </span>
                       )}
-                    </p>
-                    <p className="mt-0.5 text-[10.5px] text-ink-muted">
+                    </span>
+                    <span className="mt-0.5 block text-[10.5px] text-ink-muted">
                       {t('nutrition.recipes.created', {
                         date: formatRecipeDate(recipe.created_at, language),
                       })}
-                    </p>
-                  </div>
+                    </span>
+                  </span>
 
                   <span className="text-[11.5px] font-semibold text-ink-soft">
                     {formatNutritionNumber(kcal, language, 0)}{' '}

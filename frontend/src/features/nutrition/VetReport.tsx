@@ -182,7 +182,7 @@ export function VetReport({
   const labelClass = 'text-[10px] uppercase tracking-wide text-ink-muted'
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5" aria-busy={isLoading}>
       <header>
         <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-strong">
           <Stethoscope className="h-4 w-4 text-accent-icon" />
@@ -229,11 +229,15 @@ export function VetReport({
               </button>
             ))}
           </div>
-          <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <label
+            htmlFor="report-period-from"
+            className="flex min-w-0 flex-1 flex-col gap-1"
+          >
             <span className={labelClass}>
               {t('nutrition.report.period.from')}
             </span>
             <input
+              id="report-period-from"
               type="date"
               value={range.from}
               onChange={(event) =>
@@ -245,11 +249,15 @@ export function VetReport({
               className={fieldClass}
             />
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <label
+            htmlFor="report-period-to"
+            className="flex min-w-0 flex-1 flex-col gap-1"
+          >
             <span className={labelClass}>
               {t('nutrition.report.period.to')}
             </span>
             <input
+              id="report-period-to"
               type="date"
               value={range.to}
               onChange={(event) =>

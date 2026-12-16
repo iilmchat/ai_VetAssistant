@@ -246,7 +246,7 @@ export function FoodLibrary({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5" aria-busy={isLoading}>
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-strong">
@@ -278,9 +278,11 @@ export function FoodLibrary({
           return (
             <button
               key={value}
+              id={`food-tab-${value}`}
               type="button"
               role="tab"
               aria-selected={selected}
+              aria-controls={`food-panel-${value}`}
               onClick={() => setTab(value)}
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-[12px] font-medium transition-colors ${
                 selected
@@ -299,6 +301,11 @@ export function FoodLibrary({
         })}
       </div>
 
+      <div
+        id={`food-panel-${tab}`}
+        role="tabpanel"
+        aria-labelledby={`food-tab-${tab}`}
+      >
       {tab === 'scanner' ? (
         <FoodScanner
           patient={patient}
@@ -338,11 +345,12 @@ export function FoodLibrary({
           )}
 
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-            <label className="block">
+            <label htmlFor="food-library-search" className="block">
               <span className="sr-only">{t('nutrition.food.searchLabel')}</span>
               <span className="relative block">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                 <input
+                  id="food-library-search"
                   type="search"
                   value={query}
                   placeholder={t('nutrition.food.searchPlaceholder')}
@@ -355,9 +363,10 @@ export function FoodLibrary({
                 />
               </span>
             </label>
-            <label>
+            <label htmlFor="food-library-species">
               <span className="sr-only">{t('nutrition.food.fields.species')}</span>
               <select
+                id="food-library-species"
                 value={species}
                 aria-label={t('nutrition.food.fields.species')}
                 onChange={(event) => {
@@ -374,11 +383,12 @@ export function FoodLibrary({
                 ))}
               </select>
             </label>
-            <label>
+            <label htmlFor="food-library-life-stage">
               <span className="sr-only">
                 {t('nutrition.food.fields.lifeStage')}
               </span>
               <select
+                id="food-library-life-stage"
                 value={lifeStage}
                 aria-label={t('nutrition.food.fields.lifeStage')}
                 onChange={(event) => {
@@ -660,6 +670,7 @@ export function FoodLibrary({
           </div>
         </>
       )}
+      </div>
     </div>
   )
 }

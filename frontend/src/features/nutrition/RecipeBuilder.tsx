@@ -669,11 +669,13 @@ export function RecipeBuilder({
         />
       )}
       {formError && (
-        <WarningBanner
-          variant="warning"
-          title={t('nutrition.recipes.errors.title')}
-          text={formError}
-        />
+        <div id="recipe-form-error">
+          <WarningBanner
+            variant="warning"
+            title={t('nutrition.recipes.errors.title')}
+            text={formError}
+          />
+        </div>
       )}
       {notice && (
         <WarningBanner
@@ -683,32 +685,39 @@ export function RecipeBuilder({
         />
       )}
 
-      <section className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4">
+      <section
+        aria-label={t('nutrition.recipes.builder.settings')}
+        className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4"
+      >
         <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-strong">
           <Sparkles className="h-4 w-4 text-accent-icon" />
           {t('nutrition.recipes.builder.settings')}
         </h3>
         <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-          <label className="sm:col-span-2">
+          <label htmlFor="recipe-name" className="sm:col-span-2">
             <span className={metricLabel}>
               {t('nutrition.recipes.builder.name')}
             </span>
             <input
+              id="recipe-name"
               type="text"
               value={name}
               maxLength={200}
               disabled={!editable}
+              aria-invalid={formError !== null}
+              aria-describedby={formError ? 'recipe-form-error' : undefined}
               placeholder={t('nutrition.recipes.builder.namePlaceholder')}
               onChange={(event) => setName(event.target.value)}
               className="mt-1 min-h-11 w-full rounded-xl border border-line bg-tint px-3 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-emerald-500/40 disabled:opacity-50"
             />
           </label>
 
-          <label>
+          <label htmlFor="recipe-meals">
             <span className={metricLabel}>
               {t('nutrition.recipes.builder.meals')}
             </span>
             <input
+              id="recipe-meals"
               type="number"
               inputMode="numeric"
               min={1}
@@ -716,16 +725,19 @@ export function RecipeBuilder({
               step={1}
               value={meals}
               disabled={!editable}
+              aria-invalid={formError !== null}
+              aria-describedby={formError ? 'recipe-form-error' : undefined}
               onChange={(event) => setMeals(event.target.value)}
               className="mt-1 min-h-11 w-full rounded-xl border border-line bg-tint px-3 text-[12.5px] text-ink outline-none transition-colors focus:border-emerald-500/40 disabled:opacity-50"
             />
           </label>
 
-          <label>
+          <label htmlFor="recipe-cooking-loss">
             <span className={metricLabel}>
               {t('nutrition.recipes.builder.cookingLoss')}
             </span>
             <input
+              id="recipe-cooking-loss"
               type="number"
               inputMode="decimal"
               min={0}
@@ -733,6 +745,8 @@ export function RecipeBuilder({
               step={0.05}
               value={cookingLoss}
               disabled={!editable}
+              aria-invalid={formError !== null}
+              aria-describedby={formError ? 'recipe-form-error' : undefined}
               onChange={(event) => setCookingLoss(event.target.value)}
               className="mt-1 min-h-11 w-full rounded-xl border border-line bg-tint px-3 text-[12.5px] text-ink outline-none transition-colors focus:border-emerald-500/40 disabled:opacity-50"
             />
@@ -781,17 +795,21 @@ export function RecipeBuilder({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4">
+      <section
+        aria-label={t('nutrition.recipes.builder.ingredients')}
+        className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4"
+      >
         <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-strong">
           <Search className="h-4 w-4 text-accent-icon" />
           {t('nutrition.recipes.builder.ingredients')}
         </h3>
 
-        <label className="mt-2 block">
+        <label htmlFor="recipe-ingredient-search" className="mt-2 block">
           <span className="sr-only">
             {t('nutrition.recipes.builder.searchLabel')}
           </span>
           <input
+            id="recipe-ingredient-search"
             type="search"
             value={query}
             disabled={!editable || !online}
@@ -803,7 +821,11 @@ export function RecipeBuilder({
         </label>
 
         {searching && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-muted">
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-muted"
+          >
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {t('nutrition.recipes.builder.searching')}
           </p>
@@ -1034,7 +1056,10 @@ export function RecipeBuilder({
         </p>
       )}
 
-      <section className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4">
+      <section
+        aria-label={t('nutrition.recipes.builder.actions')}
+        className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4"
+      >
         <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-strong">
           <ShieldCheck className="h-4 w-4 text-accent-icon" />
           {t('nutrition.recipes.builder.actions')}

@@ -73,7 +73,10 @@ export function CatalogProductCard({
   const openCatalog = isOpenCatalogFood(food)
 
   return (
-    <article className="rounded-2xl border border-line bg-panel/70 px-3.5 py-3">
+    <article
+      aria-label={[food.brand, food.product_name].filter(Boolean).join(' · ')}
+      className="rounded-2xl border border-line bg-panel/70 px-3.5 py-3"
+    >
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="break-words text-[12.5px] font-semibold text-ink">
@@ -160,7 +163,7 @@ export function CatalogProductCard({
                 href={ODBL_LICENSE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
+                className="inline-flex min-h-11 items-center text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
               >
                 {t('nutrition.catalog.attributionLicense')}
               </a>
@@ -169,7 +172,7 @@ export function CatalogProductCard({
                 href={food.source_url ?? CATALOG_SOURCE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
+                className="inline-flex min-h-11 items-center text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
               >
                 {t('nutrition.catalog.attributionSource')}
               </a>

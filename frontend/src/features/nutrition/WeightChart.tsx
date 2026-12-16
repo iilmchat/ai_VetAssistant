@@ -417,16 +417,20 @@ export function WeightChart({
           {t('nutrition.weight.form.title')}
         </h3>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          <label className="flex flex-col gap-1">
+          <label htmlFor="weight-form-weight" className="flex flex-col gap-1">
             <span className={labelClass}>
               {t('nutrition.weight.form.weight')}
             </span>
             <input
+              id="weight-form-weight"
               type="number"
               inputMode="decimal"
               min="0"
               step="0.1"
               value={form.weightKg}
+              aria-describedby={
+                formErrors.length > 0 ? 'weight-form-errors' : undefined
+              }
               onChange={(event) =>
                 setForm((previous) => ({
                   ...previous,
@@ -444,12 +448,16 @@ export function WeightChart({
             />
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label htmlFor="weight-form-bcs" className="flex flex-col gap-1">
             <span className={labelClass}>
               {t('nutrition.weight.form.bcs')}
             </span>
             <select
+              id="weight-form-bcs"
               value={form.bcs}
+              aria-describedby={
+                formErrors.length > 0 ? 'weight-form-errors' : undefined
+              }
               onChange={(event) =>
                 setForm((previous) => ({
                   ...previous,
@@ -470,11 +478,12 @@ export function WeightChart({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label htmlFor="weight-form-date" className="flex flex-col gap-1">
             <span className={labelClass}>
               {t('nutrition.weight.form.date')}
             </span>
             <input
+              id="weight-form-date"
               type="date"
               value={form.measuredAt}
               onChange={(event) =>
@@ -489,7 +498,7 @@ export function WeightChart({
         </div>
 
         {formErrors.length > 0 && (
-          <ul className="mt-2 space-y-0.5" role="alert">
+          <ul id="weight-form-errors" className="mt-2 space-y-0.5" role="alert">
             {formErrors.map((key) => (
               <li key={key} className="text-[10.5px] text-danger">
                 {t(key)}
@@ -669,7 +678,7 @@ export function WeightChart({
                             void handleDeleteWeight(item)
                           }}
                           disabled={deletingId !== null || !online}
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
                         >
                           {deletingId === item.id && (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -680,7 +689,7 @@ export function WeightChart({
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           disabled={deletingId === item.id}
-                          className="rounded-lg border border-line px-2 py-1 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                          className="inline-flex min-h-11 items-center rounded-lg border border-line px-2.5 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
                         >
                           {t('nutrition.delete.no')}
                         </button>
@@ -692,7 +701,7 @@ export function WeightChart({
                         disabled={deletingId !== null || !online}
                         aria-label={t('nutrition.delete.weightAria')}
                         title={t('nutrition.delete.action')}
-                        className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
                       >
                         {deletingId === item.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

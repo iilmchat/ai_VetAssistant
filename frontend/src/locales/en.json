@@ -1410,5 +1410,11 @@
     "network": "Could not reach the veterinarian server. Check that the API is running.",
     "noStream": "The server returned no response stream.",
     "unknown": "Unknown error"
+  },
+  "a11y": {
+    "nutrition": {
+      "reviewQueue": "Clinical review queue",
+      "filterGroup": "Filter reviews by type"
+    }
   }
 }

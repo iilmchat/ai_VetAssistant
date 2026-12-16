@@ -110,11 +110,12 @@ export function PlanStepHealth({
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="block">
+        <label htmlFor="nutrition-health-allergies" className="block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepHealth.allergies')}
           </span>
           <textarea
+            id="nutrition-health-allergies"
             rows={2}
             value={form.allergies}
             onChange={(event) => onChange({ allergies: event.target.value })}
@@ -123,11 +124,12 @@ export function PlanStepHealth({
             maxLength={2000}
           />
         </label>
-        <label className="block">
+        <label htmlFor="nutrition-health-notes" className="block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepHealth.notes')}
           </span>
           <textarea
+            id="nutrition-health-notes"
             rows={2}
             value={form.notes}
             onChange={(event) => onChange({ notes: event.target.value })}
@@ -147,10 +149,18 @@ export function PlanStepHealth({
       </div>
 
       {hasConditions && (
-        <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2.5 text-[11.5px] leading-4 text-ink">
+        <label
+          htmlFor="nutrition-health-acknowledge"
+          className="mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2.5 text-[11.5px] leading-4 text-ink"
+        >
           <input
+            id="nutrition-health-acknowledge"
             type="checkbox"
             checked={form.acknowledge}
+            aria-invalid={errors.includes('nutrition.stepHealth.ackRequired')}
+            aria-describedby={
+              errors.length > 0 ? 'nutrition-step-health-errors' : undefined
+            }
             onChange={(event) =>
               onChange({ acknowledge: event.target.checked })
             }
@@ -162,6 +172,7 @@ export function PlanStepHealth({
 
       {errors.length > 0 && (
         <ul
+          id="nutrition-step-health-errors"
           role="alert"
           className="mt-4 space-y-1 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[11.5px] leading-4 text-danger"
         >

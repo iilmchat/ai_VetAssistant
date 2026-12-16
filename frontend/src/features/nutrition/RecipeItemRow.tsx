@@ -47,11 +47,15 @@ export function RecipeItemRow({
           {item.name}
         </p>
 
-        <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-muted">
+        <label
+          htmlFor={`recipe-item-grams-${item.key}`}
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-muted"
+        >
           <span className="sr-only">
             {t('nutrition.recipes.item.gramsAria', { name: item.name })}
           </span>
           <input
+            id={`recipe-item-grams-${item.key}`}
             type="number"
             inputMode="decimal"
             min={0}
@@ -62,6 +66,9 @@ export function RecipeItemRow({
               name: item.name,
             })}
             aria-invalid={invalid}
+            aria-describedby={
+              invalid ? `recipe-item-error-${item.key}` : undefined
+            }
             onChange={(event) => onGramsChange(event.target.value)}
             className={`min-h-11 w-20 rounded-lg border bg-panel px-2 text-right text-[12px] text-ink outline-none transition-colors focus:border-emerald-500/40 disabled:opacity-50 ${
               invalid ? 'border-rose-500/50' : 'border-line'
@@ -70,11 +77,15 @@ export function RecipeItemRow({
           <span aria-hidden="true">{t('nutrition.units.gram')}</span>
         </label>
 
-        <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-muted">
+        <label
+          htmlFor={`recipe-item-state-${item.key}`}
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-muted"
+        >
           <span className="sr-only">
             {t('nutrition.recipes.item.stateAria', { name: item.name })}
           </span>
           <select
+            id={`recipe-item-state-${item.key}`}
             value={item.state}
             disabled={disabled}
             aria-label={t('nutrition.recipes.item.stateAria', {
@@ -104,7 +115,11 @@ export function RecipeItemRow({
       </div>
 
       {invalid && (
-        <p role="alert" className="mt-1 text-[10.5px] text-danger">
+        <p
+          id={`recipe-item-error-${item.key}`}
+          role="alert"
+          className="mt-1 text-[10.5px] text-danger"
+        >
           {t('nutrition.recipes.item.gramsInvalid')}
         </p>
       )}

@@ -240,15 +240,17 @@ export function BarcodeScanner({
       )}
 
       <form onSubmit={handleSubmit} className="grid gap-2 sm:grid-cols-[1fr_auto]">
-        <label className="block">
+        <label htmlFor="barcode-input" className="block">
           <span className="sr-only">{t('nutrition.catalog.barcode.label')}</span>
           <input
+            id="barcode-input"
             type="text"
             inputMode="numeric"
             autoComplete="off"
             value={barcode}
             placeholder={t('nutrition.catalog.barcode.placeholder')}
             aria-label={t('nutrition.catalog.barcode.label')}
+            aria-invalid={error !== null}
             onChange={(event) => setBarcode(event.target.value)}
             className="min-h-11 w-full rounded-xl border border-line bg-tint px-3 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-emerald-500/40"
           />

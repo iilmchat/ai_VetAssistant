@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import {
@@ -212,7 +213,87 @@ function statusBadgeClass(status: NutritionReview['status']): string {
   if (status === 'changes_requested') {
     return 'border-amber-500/25 bg-amber-500/10 text-warn'
   }
-  return 'border-sky-500/25 bg-sky-500/10 text-sky-500'
+  return 'border-sky-500/25 bg-sky-500/10 text-sky-text'
+}
+
+/**
+ * U-12: поведение модального окна — Escape закрывает, Tab не выходит за
+ * пределы диалога, при открытии фокус ставится внутрь, при закрытии
+ * возвращается на элемент, который открыл диалог.
+ */
+function useDialogBehavior<T extends HTMLElement>(
+  onClose: () => void,
+): RefObject<T | null> {
+  const dialogRef = useRef<T | null>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    const previous =
+      typeof document !== 'undefined'
+        ? (document.activeElement as HTMLElement | null)
+        : null
+    const node = dialogRef.current
+    if (!node) {
+      return
+    }
+    const dialogNode = node
+
+    const focusable = () =>
+      Array.from(
+        dialogNode.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.tabIndex !== -1)
+
+    if (!dialogNode.contains(document.activeElement)) {
+      const first = focusable()[0] ?? dialogNode
+      first.focus()
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      if (event.key !== 'Tab') {
+        return
+      }
+      const items = focusable()
+      if (items.length === 0) {
+        event.preventDefault()
+        dialogNode.focus()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (
+        event.shiftKey &&
+        (active === first || !dialogNode.contains(active))
+      ) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      if (previous && typeof previous.focus === 'function') {
+        previous.focus()
+      }
+    }
+  }, [])
+
+  return dialogRef
 }
 
 function formatAge(hours: number, t: TFunction): string {
@@ -266,15 +347,21 @@ export function ReviewQueueView({
   ]
 
   return (
-    <div>
+    <section aria-label={t('a11y.nutrition.reviewQueue')}>
+      <h2 className="sr-only">{t('a11y.nutrition.reviewQueue')}</h2>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label={t('a11y.nutrition.filterGroup')}
+          className="flex flex-wrap gap-1.5"
+        >
           {kindFilters.map((item) => (
             <button
               key={item.value}
               type="button"
+              aria-pressed={kind === item.value}
               onClick={() => onKindChange?.(item.value)}
-              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[12px] font-medium transition-colors ${
                 kind === item.value
                   ? 'bg-emerald-500 text-emerald-950'
                   : 'border border-line text-ink-soft hover:bg-hover hover:text-ink'
@@ -303,7 +390,11 @@ export function ReviewQueueView({
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-line-soft bg-tint py-16 text-sm text-ink-muted">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-line-soft bg-tint py-16 text-sm text-ink-muted"
+        >
           <Loader2 className="h-4 w-4 animate-spin" />
           {t('admin.nutrition.loading')}
         </div>
@@ -314,6 +405,9 @@ export function ReviewQueueView({
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line-soft">
           <table className="w-full min-w-[860px] border-collapse text-left">
+            <caption className="sr-only">
+              {t('a11y.nutrition.reviewQueue')}
+            </caption>
             <thead>
               <tr className="border-b border-line-soft bg-tint text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                 <th className="px-4 py-3">{t('admin.nutrition.table.type')}</th>
@@ -399,7 +493,7 @@ export function ReviewQueueView({
                         <button
                           type="button"
                           onClick={() => onOpenContext?.(review)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line px-2.5 text-[11.5px] font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           {t('admin.nutrition.actions.details')}
@@ -409,7 +503,7 @@ export function ReviewQueueView({
                             <button
                               type="button"
                               onClick={() => onDecide?.(review, 'approved')}
-                              className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[11.5px] font-medium text-accent transition-colors hover:bg-emerald-500/25"
+                              className="inline-flex min-h-11 items-center rounded-lg bg-emerald-500/15 px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:bg-emerald-500/25"
                             >
                               {t('admin.nutrition.actions.approve')}
                             </button>
@@ -418,14 +512,14 @@ export function ReviewQueueView({
                               onClick={() =>
                                 onDecide?.(review, 'changes_requested')
                               }
-                              className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn transition-colors hover:bg-amber-500/20"
+                              className="inline-flex min-h-11 items-center rounded-lg bg-amber-500/10 px-2.5 text-[11.5px] font-medium text-warn transition-colors hover:bg-amber-500/20"
                             >
                               {t('admin.nutrition.actions.changes')}
                             </button>
                             <button
                               type="button"
                               onClick={() => onDecide?.(review, 'rejected')}
-                              className="rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] font-medium text-danger transition-colors hover:bg-rose-500/20"
+                              className="inline-flex min-h-11 items-center rounded-lg bg-rose-500/10 px-2.5 text-[11.5px] font-medium text-danger transition-colors hover:bg-rose-500/20"
                             >
                               {t('admin.nutrition.actions.reject')}
                             </button>
@@ -440,7 +534,7 @@ export function ReviewQueueView({
           </table>
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
@@ -530,6 +624,7 @@ export function ReviewContextModal({
   const { t, i18n } = useTranslation()
   const language = i18n.language
   const dash = t('admin.nutrition.context.notSet')
+  const dialogRef = useDialogBehavior<HTMLDivElement>(onClose)
 
   function field(label: string, value: string) {
     return (
@@ -1010,19 +1105,31 @@ export function ReviewContextModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 py-6 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 py-6 backdrop-blur-sm"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose()
+        }
+      }}
+    >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={t('admin.nutrition.context.title')}
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
+        aria-labelledby="review-context-title"
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-accent">
             <ClipboardCheck className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold text-ink-strong">
+            <h2
+              id="review-context-title"
+              className="text-[15px] font-semibold text-ink-strong"
+            >
               {t('admin.nutrition.context.title')}
             </h2>
             <p className="mt-0.5 text-[11.5px] text-ink-muted">
@@ -1034,7 +1141,7 @@ export function ReviewContextModal({
             type="button"
             onClick={onClose}
             aria-label={t('admin.nutrition.context.close')}
-            className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-hover hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1074,12 +1181,177 @@ export function ReviewContextModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-line px-4 py-2 text-[12.5px] text-ink-soft hover:bg-hover"
+            className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-[12.5px] text-ink-soft transition-colors hover:bg-hover"
           >
             {t('admin.nutrition.context.close')}
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+interface ReviewDecisionDialogProps {
+  target: DecisionTarget
+  comment: string
+  actionLoading: boolean
+  actionError: string | null
+  onCommentChange: (value: string) => void
+  onClose: () => void
+  onSubmit: () => void
+}
+
+/**
+ * U-12: модалка решения ревьюера.
+ *
+ * Вынесена в отдельный компонент, чтобы focus-trap/Escape работали только
+ * пока окно смонтировано, а фокус возвращался на кнопку, открывшую его.
+ */
+function ReviewDecisionDialog({
+  target,
+  comment,
+  actionLoading,
+  actionError,
+  onCommentChange,
+  onClose,
+  onSubmit,
+}: ReviewDecisionDialogProps) {
+  const { t } = useTranslation()
+  const dialogRef = useDialogBehavior<HTMLFormElement>(() => {
+    if (!actionLoading) {
+      onClose()
+    }
+  })
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 py-6 backdrop-blur-sm"
+      onClick={(event) => {
+        if (!actionLoading && event.target === event.currentTarget) {
+          onClose()
+        }
+      }}
+    >
+      <form
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-decision-title"
+        tabIndex={-1}
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSubmit()
+        }}
+        className="max-h-[90vh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-accent">
+            <MessageSquare className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2
+              id="review-decision-title"
+              className="text-[15px] font-semibold text-ink-strong"
+            >
+              {t(decisionTitleKey(target.decision))}
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-ink-muted">
+              {t(`admin.nutrition.kind.${reviewKind(target.review)}`)}{' '}
+              {t('admin.nutrition.decide.reviewId', {
+                id: target.review.id,
+              })}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={actionLoading}
+            aria-label={t('admin.nutrition.close')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-hover hover:text-ink disabled:opacity-50"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <p className="mt-3 break-words text-[12.5px] leading-5 text-ink-soft">
+          {t('admin.nutrition.decide.body', {
+            patient: target.review.patient_id,
+          })}
+        </p>
+
+        <label htmlFor="review-decision-comment" className="mt-3 block">
+          <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+            {target.decision === 'approved'
+              ? t('admin.nutrition.decide.commentOptional')
+              : t('admin.nutrition.decide.commentLabel')}
+          </span>
+          <textarea
+            id="review-decision-comment"
+            autoFocus
+            rows={3}
+            maxLength={REVIEW_COMMENT_MAX}
+            value={comment}
+            aria-invalid={actionError !== null}
+            aria-describedby={
+              actionError !== null ? 'review-decision-error' : undefined
+            }
+            onChange={(event) => onCommentChange(event.target.value)}
+            placeholder={t('admin.nutrition.decide.commentPlaceholder')}
+            className="w-full resize-none rounded-xl border border-line bg-field px-3 py-2.5 text-[13.5px] text-ink outline-none placeholder:text-ink-faint focus:border-emerald-500/40"
+          />
+          <span className="mt-1 block text-right text-[10.5px] text-ink-faint">
+            {comment.length}/{REVIEW_COMMENT_MAX}
+          </span>
+        </label>
+
+        {actionError && (
+          <p
+            id="review-decision-error"
+            role="alert"
+            className="mt-2 flex items-start gap-1.5 break-words rounded-lg border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[12px] text-danger"
+          >
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {actionError}
+          </p>
+        )}
+
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={actionLoading}
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line px-4 text-[13px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+          >
+            {t('admin.nutrition.cancel')}
+          </button>
+          <button
+            type="submit"
+            disabled={actionLoading}
+            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-colors disabled:opacity-60 ${
+              target.decision === 'approved'
+                ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
+                : target.decision === 'changes_requested'
+                  ? 'bg-amber-500 text-amber-950 hover:bg-amber-400'
+                  : 'bg-rose-500 text-rose-950 hover:bg-rose-400'
+            }`}
+          >
+            {actionLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : target.decision === 'approved' ? (
+              <Check className="h-4 w-4" />
+            ) : target.decision === 'changes_requested' ? (
+              <RotateCcw className="h-4 w-4" />
+            ) : (
+              <X className="h-4 w-4" />
+            )}
+            {target.decision === 'approved'
+              ? t('admin.nutrition.actions.approve')
+              : target.decision === 'changes_requested'
+                ? t('admin.nutrition.actions.changes')
+                : t('admin.nutrition.actions.reject')}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }
@@ -1235,7 +1507,7 @@ export function AdminNutritionReviews() {
           onClick={() => void load()}
           disabled={loading}
           aria-label={t('admin.nutrition.refresh')}
-          className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-[11.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-2.5 text-[11.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -1245,14 +1517,18 @@ export function AdminNutritionReviews() {
       </div>
 
       {notice && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] px-3.5 py-2.5 text-[12px] text-accent">
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] px-3.5 py-2.5 text-[12px] text-accent"
+        >
           <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span className="flex-1">{notice}</span>
+          <span className="min-w-0 flex-1 break-words">{notice}</span>
           <button
             type="button"
             onClick={() => setNotice(null)}
             aria-label={t('admin.nutrition.noticeClose')}
-            className="rounded p-0.5 text-accent hover:opacity-70"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-accent transition-opacity hover:opacity-70"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -1282,7 +1558,7 @@ export function AdminNutritionReviews() {
             type="button"
             onClick={() => setPage((previous) => Math.max(0, previous - 1))}
             disabled={page === 0 || loading}
-            className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('admin.nutrition.previous')}
@@ -1301,7 +1577,7 @@ export function AdminNutritionReviews() {
               )
             }
             disabled={!reviewHasNext(total, page) || loading}
-            className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-ink-soft transition-colors hover:bg-hover disabled:opacity-40"
           >
             {t('admin.nutrition.next')}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -1320,112 +1596,17 @@ export function AdminNutritionReviews() {
       )}
 
       {target && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 backdrop-blur-sm">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              void submitDecision()
-            }}
-            className="w-full max-w-[440px] rounded-2xl border border-line bg-panel-2 p-5 shadow-2xl"
-          >
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-accent">
-                <MessageSquare className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold text-ink-strong">
-                  {t(decisionTitleKey(target.decision))}
-                </h2>
-                <p className="mt-0.5 text-[11.5px] text-ink-muted">
-                  {t(
-                    `admin.nutrition.kind.${reviewKind(target.review)}`,
-                  )}{' '}
-                  {t('admin.nutrition.decide.reviewId', {
-                    id: target.review.id,
-                  })}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeDecision}
-                aria-label={t('admin.nutrition.close')}
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <p className="mt-3 text-[12.5px] leading-5 text-ink-soft">
-              {t('admin.nutrition.decide.body', {
-                patient: target.review.patient_id,
-              })}
-            </p>
-
-            <label className="mt-3 block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">
-                {target.decision === 'approved'
-                  ? t('admin.nutrition.decide.commentOptional')
-                  : t('admin.nutrition.decide.commentLabel')}
-              </span>
-              <textarea
-                autoFocus
-                rows={3}
-                maxLength={REVIEW_COMMENT_MAX}
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder={t('admin.nutrition.decide.commentPlaceholder')}
-                className="w-full resize-none rounded-xl border border-line bg-field px-3 py-2.5 text-[13.5px] text-ink outline-none placeholder:text-ink-faint focus:border-emerald-500/40"
-              />
-              <span className="mt-1 block text-right text-[10.5px] text-ink-faint">
-                {comment.length}/{REVIEW_COMMENT_MAX}
-              </span>
-            </label>
-
-            {actionError && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[12px] text-danger">
-                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {actionError}
-              </p>
-            )}
-
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={closeDecision}
-                disabled={actionLoading}
-                className="flex-1 rounded-xl border border-line px-4 py-2.5 text-[13px] text-ink-soft hover:bg-hover disabled:opacity-50"
-              >
-                {t('admin.nutrition.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={actionLoading}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold disabled:opacity-60 ${
-                  target.decision === 'approved'
-                    ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
-                    : target.decision === 'changes_requested'
-                      ? 'bg-amber-500 text-amber-950 hover:bg-amber-400'
-                      : 'bg-rose-500 text-rose-950 hover:bg-rose-400'
-                }`}
-              >
-                {actionLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : target.decision === 'approved' ? (
-                  <Check className="h-4 w-4" />
-                ) : target.decision === 'changes_requested' ? (
-                  <RotateCcw className="h-4 w-4" />
-                ) : (
-                  <X className="h-4 w-4" />
-                )}
-                {target.decision === 'approved'
-                  ? t('admin.nutrition.actions.approve')
-                  : target.decision === 'changes_requested'
-                    ? t('admin.nutrition.actions.changes')
-                    : t('admin.nutrition.actions.reject')}
-              </button>
-            </div>
-          </form>
-        </div>
+        <ReviewDecisionDialog
+          target={target}
+          comment={comment}
+          actionLoading={actionLoading}
+          actionError={actionError}
+          onCommentChange={setComment}
+          onClose={closeDecision}
+          onSubmit={() => {
+            void submitDecision()
+          }}
+        />
       )}
     </div>
   )

@@ -153,7 +153,7 @@ export function CatalogResults({
           href={ODBL_LICENSE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
+          className="inline-flex min-h-11 items-center text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
         >
           {t('nutrition.catalog.attributionLicense')}
         </a>
@@ -162,7 +162,7 @@ export function CatalogResults({
           href={CATALOG_SOURCE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
+          className="inline-flex min-h-11 items-center text-accent underline decoration-dotted underline-offset-2 hover:text-accent-strong"
         >
           {t('nutrition.catalog.attributionSource')}
         </a>
@@ -242,7 +242,7 @@ export function CatalogSearch({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5" aria-busy={loading}>
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-strong">
@@ -264,11 +264,12 @@ export function CatalogSearch({
       )}
 
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-        <label className="block">
+        <label htmlFor="catalog-search-input" className="block">
           <span className="sr-only">{t('nutrition.catalog.searchLabel')}</span>
           <span className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
             <input
+              id="catalog-search-input"
               type="search"
               value={query}
               placeholder={t('nutrition.catalog.searchPlaceholder')}
@@ -281,9 +282,10 @@ export function CatalogSearch({
             />
           </span>
         </label>
-        <label>
+        <label htmlFor="catalog-search-species">
           <span className="sr-only">{t('nutrition.food.fields.species')}</span>
           <select
+            id="catalog-search-species"
             value={species}
             aria-label={t('nutrition.food.fields.species')}
             onChange={(event) => {
@@ -300,9 +302,10 @@ export function CatalogSearch({
             ))}
           </select>
         </label>
-        <label>
+        <label htmlFor="catalog-search-life-stage">
           <span className="sr-only">{t('nutrition.food.fields.lifeStage')}</span>
           <select
+            id="catalog-search-life-stage"
             value={lifeStage}
             aria-label={t('nutrition.food.fields.lifeStage')}
             onChange={(event) => {

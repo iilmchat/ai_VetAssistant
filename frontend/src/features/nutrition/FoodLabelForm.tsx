@@ -268,6 +268,14 @@ export function FoodLabelForm({
   const fieldLabel = 'text-[10px] uppercase tracking-wide text-ink-muted'
   const fieldClass =
     'mt-1 min-h-11 w-full rounded-xl border border-line bg-tint px-3 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-emerald-500/40 disabled:opacity-50'
+  const errorsId = 'food-form-errors'
+  const describedBy = errors.length > 0 ? errorsId : undefined
+  const numberError =
+    errors.includes('nutrition.food.form.errors.numberInvalid') ||
+    errors.includes('nutrition.food.form.errors.gaRange')
+  const kcalError =
+    errors.includes('nutrition.food.form.errors.numberInvalid') ||
+    errors.includes('nutrition.food.form.errors.kcalRange')
 
   function update<K extends keyof FoodLabelDraft>(
     key: K,
@@ -346,50 +354,60 @@ export function FoodLabelForm({
         />
       )}
       {errors.length > 0 && (
-        <WarningBanner
-          variant="warning"
-          title={t('nutrition.food.form.errors.title')}
-        >
-          <ul className="list-disc space-y-0.5 pl-4">
-            {errors.map((key) => (
-              <li key={key}>{t(key)}</li>
-            ))}
-          </ul>
-        </WarningBanner>
+        <div id={errorsId}>
+          <WarningBanner
+            variant="warning"
+            title={t('nutrition.food.form.errors.title')}
+          >
+            <ul className="list-disc space-y-0.5 pl-4">
+              {errors.map((key) => (
+                <li key={key}>{t(key)}</li>
+              ))}
+            </ul>
+          </WarningBanner>
+        </div>
       )}
 
-      <section className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4">
+      <section
+        aria-label={t('nutrition.food.form.titleCreate')}
+        className="rounded-2xl border border-line bg-panel/70 p-3.5 sm:p-4"
+      >
         <div className="grid gap-2 sm:grid-cols-2">
-          <label>
+          <label htmlFor="food-form-brand">
             <span className={fieldLabel}>{t('nutrition.food.fields.brand')}</span>
             <input
+              id="food-form-brand"
               type="text"
               value={draft.brand}
               maxLength={120}
               aria-label={t('nutrition.food.fields.brand')}
               aria-invalid={!draft.brand.trim() && errors.length > 0}
+              aria-describedby={describedBy}
               onChange={(event) => update('brand', event.target.value)}
               className={fieldClass}
             />
           </label>
-          <label>
+          <label htmlFor="food-form-product-name">
             <span className={fieldLabel}>
               {t('nutrition.food.fields.productName')}
             </span>
             <input
+              id="food-form-product-name"
               type="text"
               value={draft.product_name}
               maxLength={200}
               aria-label={t('nutrition.food.fields.productName')}
               aria-invalid={!draft.product_name.trim() && errors.length > 0}
+              aria-describedby={describedBy}
               onChange={(event) => update('product_name', event.target.value)}
               className={fieldClass}
             />
           </label>
 
-          <label>
+          <label htmlFor="food-form-species">
             <span className={fieldLabel}>{t('nutrition.food.fields.species')}</span>
             <select
+              id="food-form-species"
               value={draft.species}
               aria-label={t('nutrition.food.fields.species')}
               onChange={(event) =>
@@ -404,11 +422,12 @@ export function FoodLabelForm({
               ))}
             </select>
           </label>
-          <label>
+          <label htmlFor="food-form-life-stage">
             <span className={fieldLabel}>
               {t('nutrition.food.fields.lifeStage')}
             </span>
             <select
+              id="food-form-life-stage"
               value={draft.life_stage}
               aria-label={t('nutrition.food.fields.lifeStage')}
               onChange={(event) =>
@@ -423,9 +442,10 @@ export function FoodLabelForm({
               ))}
             </select>
           </label>
-          <label>
+          <label htmlFor="food-form-form">
             <span className={fieldLabel}>{t('nutrition.food.fields.form')}</span>
             <select
+              id="food-form-form"
               value={draft.form}
               aria-label={t('nutrition.food.fields.form')}
               onChange={(event) =>
@@ -440,11 +460,12 @@ export function FoodLabelForm({
               ))}
             </select>
           </label>
-          <label>
+          <label htmlFor="food-form-completeness">
             <span className={fieldLabel}>
               {t('nutrition.food.fields.completeness')}
             </span>
             <select
+              id="food-form-completeness"
               value={draft.is_complete}
               aria-label={t('nutrition.food.fields.completeness')}
               onChange={(event) =>
@@ -467,11 +488,12 @@ export function FoodLabelForm({
         </h3>
         <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {FOOD_GA_FIELDS.map((field) => (
-            <label key={field}>
+            <label key={field} htmlFor={`food-form-ga-${field}`}>
               <span className={fieldLabel}>
                 {t(`nutrition.food.ga.${field}`)}
               </span>
               <input
+                id={`food-form-ga-${field}`}
                 type="number"
                 inputMode="decimal"
                 min={0}
@@ -479,31 +501,37 @@ export function FoodLabelForm({
                 step={0.1}
                 value={draft[field]}
                 aria-label={t(`nutrition.food.ga.${field}`)}
+                aria-invalid={numberError}
+                aria-describedby={numberError ? describedBy : undefined}
                 onChange={(event) => update(field, event.target.value)}
                 className={fieldClass}
               />
             </label>
           ))}
-          <label>
+          <label htmlFor="food-form-kcal">
             <span className={fieldLabel}>{t('nutrition.food.fields.kcal')}</span>
             <input
+              id="food-form-kcal"
               type="number"
               inputMode="decimal"
               min={1}
               step={1}
               value={draft.kcal}
               aria-label={t('nutrition.food.fields.kcal')}
+              aria-invalid={kcalError}
+              aria-describedby={kcalError ? describedBy : undefined}
               onChange={(event) => update('kcal', event.target.value)}
               className={fieldClass}
             />
           </label>
         </div>
 
-        <label className="mt-2 block">
+        <label htmlFor="food-form-ingredients" className="mt-2 block">
           <span className={fieldLabel}>
             {t('nutrition.food.fields.ingredients')}
           </span>
           <textarea
+            id="food-form-ingredients"
             value={draft.ingredients}
             maxLength={4000}
             rows={3}
@@ -512,9 +540,10 @@ export function FoodLabelForm({
             className={`${fieldClass} py-2`}
           />
         </label>
-        <label className="mt-2 block">
+        <label htmlFor="food-form-aafco" className="mt-2 block">
           <span className={fieldLabel}>{t('nutrition.food.fields.aafco')}</span>
           <textarea
+            id="food-form-aafco"
             value={draft.aafco}
             maxLength={1000}
             rows={2}

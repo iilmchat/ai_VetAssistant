@@ -1870,8 +1870,8 @@ v1.19.0 Recipe Builder.
 - [~] ODbL-экспорт/атрибуция: скрипт `export_open_catalog.py` готов (D-14),
       ждёт юридического решения и пробного экспорта; аудит роли ревьюера.
 - [x] `DELETE` для фото/дневника/веса + UI; EN-локализация adequacy.
-- [ ] Доступность/темы; Android QA-матрица (камера, offline, deep links);
-      RuStore data safety.
+- [x] Доступность/темы (U-12).
+- [ ] Android QA-матрица (камера, offline, deep links); RuStore data safety.
 
 ### Sprint 3 — production и релиз
 - [ ] Production-миграции и импорт по окну; мониторинг; rollback drill.

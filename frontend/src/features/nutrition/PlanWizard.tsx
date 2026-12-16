@@ -1,5 +1,5 @@
 /* oxlint-disable react/only-export-components */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
@@ -322,10 +322,16 @@ export function PlanWizard({
   const [createError, setCreateError] = useState<string | null>(null)
   const [createErrorCode, setCreateErrorCode] = useState<string | null>(null)
   const [result, setResult] = useState<FeedingPlan | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     writeWizardDraft(patient.id, form)
   }, [form, patient.id])
+
+  // U-12: при переходе между шагами переводим фокус на заголовок мастера.
+  useEffect(() => {
+    headingRef.current?.focus()
+  }, [step])
 
   useEffect(() => {
     if (step !== 3 || result !== null) {
@@ -456,9 +462,13 @@ export function PlanWizard({
     <section className="rounded-2xl border border-line bg-panel/40 p-4 sm:p-5">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[16px] font-semibold text-ink-strong">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-[16px] font-semibold text-ink-strong outline-none"
+          >
             {t('nutrition.wizard.title')}
-          </h1>
+          </h2>
           <p className="mt-0.5 text-[11px] text-ink-muted">
             {t('nutrition.wizard.stepOf', {
               current: step,

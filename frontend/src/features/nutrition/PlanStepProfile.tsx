@@ -103,6 +103,13 @@ export function PlanStepProfile({
   const targetRequired = form.goal !== 'maintain'
   const patientAge =
     patient.age_years !== null ? patient.age_years : null
+  const errorsId = 'nutrition-step-profile-errors'
+  const weightError =
+    errors.includes('nutrition.errors.patientWeightRequired') ||
+    errors.includes('nutrition.stepProfile.errors.weight')
+  const targetError = errors.some((key) =>
+    key.startsWith('nutrition.stepProfile.errors.target'),
+  )
 
   return (
     <section aria-labelledby="nutrition-step-profile-title">
@@ -143,17 +150,20 @@ export function PlanStepProfile({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
+        <label htmlFor="nutrition-profile-weight" className="block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepProfile.weight')}
           </span>
           <input
+            id="nutrition-profile-weight"
             type="number"
             inputMode="decimal"
             min="0.1"
             max="199.9"
             step="0.1"
             value={form.weight}
+            aria-invalid={weightError}
+            aria-describedby={errors.length > 0 ? errorsId : undefined}
             onChange={(event) => onChange({ weight: event.target.value })}
             className={INPUT_CLASS}
             placeholder="0.0"
@@ -216,17 +226,20 @@ export function PlanStepProfile({
       </div>
 
       {targetRequired && (
-        <label className="mt-4 block">
+        <label htmlFor="nutrition-profile-target-weight" className="mt-4 block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepProfile.targetWeight')}
           </span>
           <input
+            id="nutrition-profile-target-weight"
             type="number"
             inputMode="decimal"
             min="0.1"
             max="199.9"
             step="0.1"
             value={form.targetWeight}
+            aria-invalid={targetError}
+            aria-describedby={targetError ? errorsId : undefined}
             onChange={(event) =>
               onChange({ targetWeight: event.target.value })
             }
@@ -241,11 +254,12 @@ export function PlanStepProfile({
       )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="block">
+        <label htmlFor="nutrition-profile-food" className="block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepProfile.currentFood')}
           </span>
           <select
+            id="nutrition-profile-food"
             value={form.foodId ?? ''}
             onChange={(event) =>
               onChange({
@@ -285,11 +299,12 @@ export function PlanStepProfile({
           )}
         </label>
 
-        <label className="block">
+        <label htmlFor="nutrition-profile-diet-type" className="block">
           <span className={LABEL_CLASS}>
             {t('nutrition.stepProfile.dietType')}
           </span>
           <select
+            id="nutrition-profile-diet-type"
             value={form.dietType}
             onChange={(event) =>
               onChange({ dietType: event.target.value as DietType })
@@ -305,8 +320,12 @@ export function PlanStepProfile({
         </label>
       </div>
 
-      <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-tint px-3 py-2 text-[12.5px] text-ink">
+      <label
+        htmlFor="nutrition-profile-neutered"
+        className="mt-4 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-tint px-3 py-2 text-[12.5px] text-ink"
+      >
         <input
+          id="nutrition-profile-neutered"
           type="checkbox"
           checked={form.neutered}
           onChange={(event) =>
@@ -319,6 +338,7 @@ export function PlanStepProfile({
 
       {errors.length > 0 && (
         <ul
+          id={errorsId}
           role="alert"
           className="mt-4 space-y-1 rounded-xl border border-rose-500/20 bg-rose-500/[0.07] px-3 py-2 text-[11.5px] leading-4 text-danger"
         >

@@ -265,9 +265,13 @@ export function NutritionPage({
         </div>
 
         {patients.length > 0 && (
-          <label className="flex min-w-0 items-center gap-2 text-[11px] text-ink-muted">
+          <label
+            htmlFor="nutrition-patient-select"
+            className="flex min-w-0 items-center gap-2 text-[11px] text-ink-muted"
+          >
             <span className="shrink-0">{t('nutrition.selectPatient')}</span>
             <select
+              id="nutrition-patient-select"
               value={activePatientId ?? ''}
               onChange={(event) =>
                 onSelectPatient(
@@ -329,9 +333,11 @@ export function NutritionPage({
               return (
                 <button
                   key={item.value}
+                  id={`nutrition-tab-${item.value}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls={`nutrition-panel-${item.value}`}
                   aria-disabled={!item.enabled}
                   disabled={!item.enabled}
                   title={!item.enabled ? t('nutrition.tabs.soon') : undefined}
@@ -360,6 +366,11 @@ export function NutritionPage({
             })}
           </div>
 
+          <div
+            id={`nutrition-panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`nutrition-tab-${tab}`}
+          >
           {tab === 'diary' ? (
             <div className="space-y-3.5">
               <div
@@ -372,9 +383,11 @@ export function NutritionPage({
                   return (
                     <button
                       key={item.value}
+                      id={`diary-tab-${item.value}`}
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-controls={`diary-panel-${item.value}`}
                       onClick={() => setDiaryTab(item.value)}
                       className={`inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3.5 text-[11.5px] font-medium transition-colors ${
                         selected
@@ -388,28 +401,34 @@ export function NutritionPage({
                 })}
               </div>
 
-              {diaryTab === 'feeding' ? (
-                <Diary
-                  key={`feeding-${patient.id}`}
-                  patient={patient}
-                  plan={readyPlan}
-                  foods={readyFoods}
-                  online={online}
-                />
-              ) : diaryTab === 'weight' ? (
-                <WeightChart
-                  key={`weight-${patient.id}`}
-                  patient={patient}
-                  profile={readyProfile}
-                  online={online}
-                />
-              ) : (
-                <VetReport
-                  key={`report-${patient.id}`}
-                  patient={patient}
-                  online={online}
-                />
-              )}
+              <div
+                id={`diary-panel-${diaryTab}`}
+                role="tabpanel"
+                aria-labelledby={`diary-tab-${diaryTab}`}
+              >
+                {diaryTab === 'feeding' ? (
+                  <Diary
+                    key={`feeding-${patient.id}`}
+                    patient={patient}
+                    plan={readyPlan}
+                    foods={readyFoods}
+                    online={online}
+                  />
+                ) : diaryTab === 'weight' ? (
+                  <WeightChart
+                    key={`weight-${patient.id}`}
+                    patient={patient}
+                    profile={readyProfile}
+                    online={online}
+                  />
+                ) : (
+                  <VetReport
+                    key={`report-${patient.id}`}
+                    patient={patient}
+                    online={online}
+                  />
+                )}
+              </div>
             </div>
           ) : tab === 'catalog' ? (
             <div className="space-y-3.5">
@@ -423,9 +442,11 @@ export function NutritionPage({
                   return (
                     <button
                       key={item.value}
+                      id={`catalog-tab-${item.value}`}
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-controls={`catalog-panel-${item.value}`}
                       onClick={() => setCatalogTab(item.value)}
                       className={`inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3.5 text-[11.5px] font-medium transition-colors ${
                         selected
@@ -439,27 +460,33 @@ export function NutritionPage({
                 })}
               </div>
 
-              {catalogTab === 'search' ? (
-                <CatalogSearch
-                  online={online}
-                  onUseInPlan={handleUseCatalogFoodInPlan}
-                  onScanLabel={() => setCatalogTab('scanner')}
-                />
-              ) : catalogTab === 'barcode' ? (
-                <BarcodeScanner
-                  online={online}
-                  onUseInPlan={handleUseCatalogFoodInPlan}
-                  onScanLabel={() => setCatalogTab('scanner')}
-                />
-              ) : (
-                <FoodScanner
-                  key={`catalog-scanner-${patient.id}`}
-                  patient={patient}
-                  online={online}
-                  onSaved={handleFoodSaved}
-                  onAddToPlan={handleUseCatalogFoodInPlan}
-                />
-              )}
+              <div
+                id={`catalog-panel-${catalogTab}`}
+                role="tabpanel"
+                aria-labelledby={`catalog-tab-${catalogTab}`}
+              >
+                {catalogTab === 'search' ? (
+                  <CatalogSearch
+                    online={online}
+                    onUseInPlan={handleUseCatalogFoodInPlan}
+                    onScanLabel={() => setCatalogTab('scanner')}
+                  />
+                ) : catalogTab === 'barcode' ? (
+                  <BarcodeScanner
+                    online={online}
+                    onUseInPlan={handleUseCatalogFoodInPlan}
+                    onScanLabel={() => setCatalogTab('scanner')}
+                  />
+                ) : (
+                  <FoodScanner
+                    key={`catalog-scanner-${patient.id}`}
+                    patient={patient}
+                    online={online}
+                    onSaved={handleFoodSaved}
+                    onAddToPlan={handleUseCatalogFoodInPlan}
+                  />
+                )}
+              </div>
             </div>
           ) : tab === 'foods' ? (
             <FoodLibrary
@@ -506,11 +533,16 @@ export function NutritionPage({
               onAskChat={onAskChat}
             />
           ) : (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-panel/60 py-10 text-[12px] text-ink-muted">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-panel/60 py-10 text-[12px] text-ink-muted"
+            >
               <Loader2 className="h-4 w-4 animate-spin" />
               {t('nutrition.loading')}
             </div>
           )}
+          </div>
         </>
       )}
     </div>

@@ -625,11 +625,15 @@ export function Diary({
               </button>
             ))}
           </div>
-          <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <label
+            htmlFor="diary-period-from"
+            className="flex min-w-0 flex-1 flex-col gap-1"
+          >
             <span className={labelClass}>
               {t('nutrition.diary.period.from')}
             </span>
             <input
+              id="diary-period-from"
               type="date"
               value={range.from}
               onChange={(event) =>
@@ -641,11 +645,15 @@ export function Diary({
               className={fieldClass}
             />
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <label
+            htmlFor="diary-period-to"
+            className="flex min-w-0 flex-1 flex-col gap-1"
+          >
             <span className={labelClass}>
               {t('nutrition.diary.period.to')}
             </span>
             <input
+              id="diary-period-to"
               type="date"
               value={range.to}
               onChange={(event) =>
@@ -823,7 +831,7 @@ export function Diary({
                                 void handleDeleteLog(log)
                               }}
                               disabled={deletingId !== null || !online}
-                              className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-1 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 text-[10.5px] font-medium text-danger transition-colors hover:bg-rose-500/25 disabled:opacity-50"
                             >
                               {deletingId === log.id && (
                                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -834,7 +842,7 @@ export function Diary({
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
                               disabled={deletingId === log.id}
-                              className="rounded-lg border border-line px-2 py-1 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
+                              className="inline-flex min-h-11 items-center rounded-lg border border-line px-2.5 text-[10.5px] text-ink-soft transition-colors hover:bg-hover disabled:opacity-50"
                             >
                               {t('nutrition.delete.no')}
                             </button>
@@ -846,7 +854,7 @@ export function Diary({
                             disabled={deletingId !== null || !online}
                             aria-label={t('nutrition.delete.logAria')}
                             title={t('nutrition.delete.action')}
-                            className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-rose-500/10 hover:text-danger disabled:opacity-50"
                           >
                             {deletingId === log.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -877,11 +885,15 @@ export function Diary({
         </h3>
 
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 sm:col-span-2">
+          <label
+            htmlFor="diary-form-food"
+            className="flex flex-col gap-1 sm:col-span-2"
+          >
             <span className={labelClass}>
               {t('nutrition.diary.form.food')}
             </span>
             <select
+              id="diary-form-food"
               value={form.foodId}
               onChange={(event) =>
                 setForm((previous) => ({
@@ -892,6 +904,9 @@ export function Diary({
               aria-invalid={formErrors.includes(
                 'nutrition.diary.errors.foodRequired',
               )}
+              aria-describedby={
+                formErrors.length > 0 ? 'diary-form-errors' : undefined
+              }
               className={fieldClass}
             >
               <option value="">
@@ -912,16 +927,20 @@ export function Diary({
             )}
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label htmlFor="diary-form-grams" className="flex flex-col gap-1">
             <span className={labelClass}>
               {t('nutrition.diary.form.grams')}
             </span>
             <input
+              id="diary-form-grams"
               type="number"
               inputMode="decimal"
               min="0"
               step="1"
               value={form.grams}
+              aria-describedby={
+                formErrors.length > 0 ? 'diary-form-errors' : undefined
+              }
               onChange={(event) =>
                 setForm((previous) => ({
                   ...previous,
@@ -936,11 +955,12 @@ export function Diary({
             />
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label htmlFor="diary-form-eaten-at" className="flex flex-col gap-1">
             <span className={labelClass}>
               {t('nutrition.diary.form.eatenAt')}
             </span>
             <input
+              id="diary-form-eaten-at"
               type="datetime-local"
               value={form.eatenAt}
               onChange={(event) =>
@@ -953,11 +973,15 @@ export function Diary({
             />
           </label>
 
-          <label className="flex flex-col gap-1 sm:col-span-2">
+          <label
+            htmlFor="diary-form-note"
+            className="flex flex-col gap-1 sm:col-span-2"
+          >
             <span className={labelClass}>
               {t('nutrition.diary.form.note')}
             </span>
             <input
+              id="diary-form-note"
               type="text"
               maxLength={500}
               value={form.note}
@@ -974,7 +998,7 @@ export function Diary({
         </div>
 
         {formErrors.length > 0 && (
-          <ul className="mt-2 space-y-0.5" role="alert">
+          <ul id="diary-form-errors" className="mt-2 space-y-0.5" role="alert">
             {formErrors.map((key) => (
               <li key={key} className="text-[10.5px] text-danger">
                 {t(key)}
